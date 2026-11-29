@@ -152,17 +152,35 @@ class NativeInstallerTests(unittest.TestCase):
         path.write_text('model = "inherit"\n\n[agents]\n', encoding="utf-8")
         result = installer.write_codex_config(path, force=False, dry_run=False)
         content = path.read_text(encoding="utf-8")
-        self.assertEqual(result, "added concurrency setting")
+        self.assertEqual(result, "merged native subagent settings")
         self.assertIn('model = "inherit"', content)
-        self.assertIn("[agents]\nmax_concurrent_threads_per_session = 8", content)
+        self.assertIn("[agents]\nenabled = true\nmax_concurrent_threads_per_session = 8", content)
 
     def test_codex_config_preserves_existing_concurrency_value(self):
         path = self.repo / ".codex" / "config.toml"
         path.parent.mkdir(parents=True)
         path.write_text("[agents]\nmax_concurrent_threads_per_session = 4\n", encoding="utf-8")
         result = installer.write_codex_config(path, force=True, dry_run=False)
-        self.assertEqual(result, "existing concurrency setting preserved")
-        self.assertIn("max_concurrent_threads_per_session = 4", path.read_text(encoding="utf-8"))
+        self.assertEqual(result, "merged native subagent settings")
+        content = path.read_text(encoding="utf-8")
+        self.assertIn("enabled = true", content)
+        self.assertIn("max_concurrent_threads_per_session = 4", content)
+
+    def test_codex_config_preserves_explicit_multi_agent_disablement(self):
+        path = self.repo / ".codex" / "config.toml"
+        path.parent.mkdir(parents=True)
+        path.write_text("[agents]\nenabled = false\nmax_concurrent_threads_per_session = 3\n", encoding="utf-8")
+        result = installer.write_codex_config(path, force=False, dry_run=False)
+        self.assertIn("agents.enabled=false preserved", result)
+        content = path.read_text(encoding="utf-8")
+        self.assertIn("enabled = false", content)
+        self.assertIn("max_concurrent_threads_per_session = 3", content)
+
+    def test_codex_config_new_file_enables_native_subagents(self):
+        path = self.repo / ".codex" / "config.toml"
+        result = installer.write_codex_config(path, force=False, dry_run=False)
+        self.assertEqual(result, "installed")
+        self.assertIn("enabled = true", path.read_text(encoding="utf-8"))
 
     def test_missing_specialist_is_rejected(self):
         (self.repo / "agents" / "sales-development-strategist.md").unlink()
