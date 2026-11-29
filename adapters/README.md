@@ -6,8 +6,9 @@ The core is provider-neutral: a `SKILL.md` is Markdown instructions plus YAML me
 |---|---|---|
 | Codex CLI | 18 project-scoped custom agents plus coordinator | Sign in with ChatGPT account; plan usage limits apply |
 | Claude Code | 18 custom subagents plus /linkedin-skills-360 skill | Sign in with Claude Pro, Max or Ultra; shared plan limits apply |
-| Google Antigravity CLI | 18 workspace subagents plus primary coordinator | Sign in with personal Google account; quotas depend on Free/Pro/Ultra plan |
-| Other AI chat apps | Prompt/skill use only unless the host supports native subagents | Use that host's own supported tools or the standalone runtime |
+| Google Antigravity CLI | 18 workspace subagents plus primary coordinator | Sign in with personal Google account; quotas depend on plan |
+| ChatGPT Work | Hosted native subagents launched by the coordinator prompt; all 18 roles are delegated in staged batches | Eligible ChatGPT account; Work usage limits apply |
+| Other AI chat apps | Sequential prompt/skill use unless the host provides native subagents | Use that host's supported tools or a user-configured endpoint |
 | Local/open-weight LLM | Native agents if run inside a compatible host; otherwise local runtime | User's hardware; no model API call fee for local inference |
 
 ## Portable single-skill method
@@ -22,7 +23,7 @@ The core is provider-neutral: a `SKILL.md` is Markdown instructions plus YAML me
 
 Provide `agents/orchestrator.md` plus the relevant specialist file and skill. If the host supports delegation, separate work into specialists using the handoff contract. Otherwise, follow the route sequentially in one conversation. Do not claim that separate agents ran when they did not.
 
-See the host-specific notes: [Claude Code](claude-code.md), [Codex](codex.md), [ChatGPT](chatgpt.md), and [Gemini and other hosts](gemini-and-other-hosts.md).
+See the host-specific notes: [Claude Code](claude-code.md), [Codex](codex.md), [ChatGPT](chatgpt.md), [ChatGPT Work multi-agent setup](chatgpt-work.md), and [Gemini and other hosts](gemini-and-other-hosts.md).
 
 
 ## Native subscription-backed multi-agent installation
@@ -39,7 +40,7 @@ Existing files are preserved by default. Use `--force` only when you intentional
 
 ## Autonomous execution runtime
 
-For users who want actual orchestration rather than a single-chat prompt workflow, install the optional local runtime in the repository's Python environment. It loads the 18 specialist prompts and skill files, plans a task graph, executes specialists as separate model calls, runs independent tasks concurrently and performs review/synthesis.
+For users who want local execution, install the standalone runtime. It loads the 18 specialist prompts and skill files, executes all 16 domain specialists as separate model calls by default, runs independent tasks concurrently, then performs privacy and quality review. Use `--focused-agents` only when the user explicitly chooses a smaller team.
 
 The runtime supports a user-configured Ollama endpoint, OpenAI API, Anthropic API, Gemini Developer API and OpenAI-compatible endpoints. It does not use project-maintainer API credentials. Each hosted provider requires credentials and billing owned by the user; local Ollama avoids model API charges but uses the user's hardware.
 
