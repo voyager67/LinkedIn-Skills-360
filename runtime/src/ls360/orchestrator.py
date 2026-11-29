@@ -74,9 +74,10 @@ class AutonomousOrchestrator:
         return value
 
     def _plan(self, goal: str, all_agents: bool) -> tuple[str, list[AgentTask]]:
-        mode = "Select every specialist exactly once, with a distinct objective for each." if all_agents else f"Select only the smallest useful specialist team (1 to {self.settings.max_agents_per_run} specialists)."
+        mode = "Select every specialist exactly once, with a distinct objective for each." if all_agents else f"Select only the smallest useful domain-specialist team (1 to {self.settings.max_agents_per_run} specialists). The runtime invokes quality-reviewer and privacy-and-fairness-reviewer as final review stages after this team finishes; do not add either reviewer to the task graph."
         planner_system = self.registry.orchestrator + "\n\nYou are executing inside the LinkedIn Skills 360 runtime. Produce an executable plan, not general advice. Return JSON only."
         planner_user = f"""USER OBJECTIVE:\n{goal}\n\nAVAILABLE SPECIALISTS (use exact slugs):\n{self.registry.agent_catalogue()}\n\nAVAILABLE SKILLS (use exact slugs):\n{self.registry.skill_catalogue()}\n\nPLANNING RULES:\n- {mode}\n- Assign each task to one specialist role.
+- {("In full-team mode, include all 18 roles; the runtime will stage privacy and quality reviewers after the 16 domain roles." if all_agents else "Do not assign quality-reviewer or privacy-and-fairness-reviewer; the runtime invokes them after all domain specialists finish.")}
 - Choose only skills that materially help that specialist's task.
 - Add dependencies only when a task genuinely needs another task's output.
 - Tasks with no dependencies may run concurrently.
@@ -144,8 +145,23 @@ class AutonomousOrchestrator:
                         item.task_id for item in tasks if item.agent == "privacy-and-fairness-reviewer"
                     )
                     task.depends_on = list(domain_ids) + [privacy_id]
-        elif len(tasks) > self.settings.max_agents_per_run:
-            raise ValueError(f"Planner selected {len(tasks)} specialists, exceeding the configured limit of {self.settings.max_agents_per_run}.")
+        else:
+            # Reviewers are runtime-managed final stages, never ordinary parallel
+            # tasks. Drop accidental reviewer assignments and reject any domain
+            # task that attempts to depend on one of those final-stage tasks.
+            reviewer_slugs = {"quality-reviewer", "privacy-and-fairness-reviewer"}
+            reviewer_ids = {task.task_id for task in tasks if task.agent in reviewer_slugs}
+            if any(
+                dependency in reviewer_ids
+                for task in tasks if task.agent not in reviewer_slugs
+                for dependency in task.depends_on
+            ):
+                raise ValueError("Domain specialists cannot depend on final review agents in ordinary mode.")
+            tasks = [task for task in tasks if task.agent not in reviewer_slugs]
+            if not tasks:
+                raise ValueError("Planner selected only final reviewers. Select at least one domain specialist.")
+            if len(tasks) > self.settings.max_agents_per_run:
+                raise ValueError(f"Planner selected {len(tasks)} specialists, exceeding the configured limit of {self.settings.max_agents_per_run}.")
         valid_ids = {t.task_id for t in tasks}
         if any(dep not in valid_ids for task in tasks for dep in task.depends_on):
             raise ValueError("Plan contains a dependency on a missing task.")
