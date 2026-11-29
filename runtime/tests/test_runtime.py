@@ -189,6 +189,34 @@ class RuntimeTests(unittest.TestCase):
         self.assertTrue(result["privacy_review"])
         self.assertTrue(result["final"])
 
+    def test_failed_specialist_blocks_dependents_but_independent_work_continues(self):
+        agents = list(self.registry.agents)
+        plan = json.dumps({"summary": "failure dependency plan", "tasks": [
+            {"id": "failed-source", "agent": agents[0], "objective": "Run source task", "skills": [], "depends_on": []},
+            {"id": "independent", "agent": agents[1], "objective": "Run independent task", "skills": [], "depends_on": []},
+            {"id": "dependent", "agent": agents[2], "objective": "Use source output", "skills": [], "depends_on": ["failed-source"]},
+        ]})
+        client = FakeClient([plan])
+        runtime = AutonomousOrchestrator(self.registry, client, self.settings)
+        called = []
+
+        def fake_agent(task, goal, dependencies):
+            called.append(task.task_id)
+            if task.task_id == "failed-source":
+                raise RuntimeError("source failed")
+            return "independent result"
+
+        with patch.object(runtime, "_run_agent", side_effect=fake_agent):
+            result = runtime.run("Continue independent work after a failure")
+
+        self.assertCountEqual(called, ["failed-source", "independent"])
+        self.assertEqual(result["specialists_executed"], 2)
+        self.assertEqual(result["specialists_skipped"], 1)
+        self.assertEqual(len(result["agent_failures"]), 1)
+        self.assertEqual(result["agent_skips"][0]["task_id"], "dependent")
+        self.assertIn("failed-source", result["agent_skips"][0]["reason"])
+        self.assertTrue(result["final"])
+
     def test_budgeted_client_reserves_calls_for_review_and_synthesis(self):
         client = BudgetedClient(FakeClient(), limit=5)
         client.reserve(3)
