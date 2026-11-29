@@ -62,9 +62,9 @@ class NativeInstallerTests(unittest.TestCase):
         self.assertIn("  - invoke_subagent", primary)
         self.assertIn("  - search_web", primary)
         self.assertIn("Available specialist agents", primary)
-        self.assertIn("first run the 16 non-reviewer specialists", primary)
-        self.assertIn("then invoke privacy-and-fairness-reviewer", primary)
-        self.assertIn("then invoke quality-reviewer", primary)
+        self.assertIn("Plan all 16 domain roles", primary)
+        self.assertIn("invoke privacy-and-fairness-reviewer", primary)
+        self.assertIn("invoke quality-reviewer", primary)
         self.assertIn("\n## Available specialist agents\n", primary)
         self.assertTrue(primary.startswith("---\nname:"))
         self.assertNotIn("skills:", primary)
@@ -83,10 +83,10 @@ class NativeInstallerTests(unittest.TestCase):
         skill = native_skills / "linkedin-skills-360" / "SKILL.md"
         self.assertTrue(skill.is_file())
         skill_text = skill.read_text(encoding="utf-8")
-        self.assertIn("invoke all 18 specialists independently", skill_text)
-        self.assertIn("first run the 16 non-reviewer specialists", skill_text)
-        self.assertIn("then invoke privacy-and-fairness-reviewer", skill_text)
-        self.assertIn("then invoke quality-reviewer", skill_text)
+        self.assertIn("invoke all 18 specialists independently on every run", skill_text)
+        self.assertIn("Delegate all 16 domain roles as separate native subagent sessions", skill_text)
+        self.assertIn("always invoke privacy-and-fairness-reviewer", skill_text)
+        self.assertIn("Then invoke quality-reviewer", skill_text)
         self.assertNotIn("\\n", skill_text)
 
     def test_claude_emits_18_subagents_and_invokable_skill(self):
