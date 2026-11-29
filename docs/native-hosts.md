@@ -50,7 +50,7 @@ codex
 <pre><code>$linkedin-skills-360 I want a complete AI/ML internship search and profile strategy.
 </code></pre>
 
-Project-scoped custom agents are generated in .codex/agents/ and the reusable coordinator skill in .agents/skills/linkedin-skills-360/SKILL.md. Codex discovers project custom-agent TOML files from .codex/agents/ and project skills from .agents/skills/. Its subagents inherit the parent session's provider, permissions and MCP servers. Current Codex releases enable subagent workflows by default; the coordinator requests native parallel delegation explicitly and waits for all requested results.
+Project-scoped custom agents are generated in .codex/agents/, the reusable coordinator skill in .agents/skills/linkedin-skills-360/SKILL.md, and the installer adds `max_concurrent_threads_per_session = 8` to `.codex/config.toml` without overwriting an existing concurrency choice. Codex discovers project custom-agent TOML files from .codex/agents/ and project skills from .agents/skills/. Its subagents inherit the parent session's provider, permissions and MCP servers. Current Codex releases enable subagent workflows by default; the coordinator requests native parallel delegation explicitly and waits for all requested results.
 
 ## Claude Code — Claude Pro, Max or Ultra
 
