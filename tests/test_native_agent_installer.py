@@ -23,8 +23,17 @@ AGENTS = [
 
 def make_repo(root: Path) -> Path:
     (root / "agents").mkdir(parents=True)
-    (root / "skills").mkdir()
+    skills_root = root / "skills"
+    skills_root.mkdir()
     (root / "agents" / "orchestrator.md").write_text("# Canonical orchestrator\n", encoding="utf-8")
+    for i in range(141):
+        slug = f"skill-{i:03d}"
+        folder = skills_root / slug
+        folder.mkdir()
+        (folder / "SKILL.md").write_text(
+            f"---\nname: {slug}\ndescription: Workflow for test task {i}.\n---\n\n# Test skill {i}\n",
+            encoding="utf-8",
+        )
     for slug in AGENTS:
         (root / "agents" / f"{slug}.md").write_text(
             f"# {slug}\n\n## Mission\nSpecialist mission for {slug}.\n\n## Boundaries\nStay safe.\n",
@@ -44,7 +53,7 @@ class NativeInstallerTests(unittest.TestCase):
     def test_antigravity_emits_18_subagents_and_primary_coordinator(self):
         results = installer.install(self.repo, "antigravity")
         target = self.repo / ".agents" / "agents"
-        self.assertEqual(len(results), 20)
+        self.assertEqual(len(results), 161)
         self.assertEqual(len(list(target.glob("*.md"))), 19)
         primary = (target / "linkedin-skills-360-orchestrator.md").read_text(encoding="utf-8")
         self.assertIn("mainAgent: true", primary)
@@ -59,23 +68,29 @@ class NativeInstallerTests(unittest.TestCase):
         self.assertIn("  - search_web", specialist)
         self.assertIn("  - read_url_content", specialist)
         self.assertIn("Specialist mission for job-hunter", specialist)
-        skill = self.repo / ".agents" / "skills" / "linkedin-skills-360" / "SKILL.md"
+        native_skills = self.repo / ".agents" / "skills"
+        self.assertEqual(len(list(native_skills.glob("*/SKILL.md"))), 142)
+        self.assertTrue((native_skills / "skill-000" / "SKILL.md").is_file())
+        skill = native_skills / "linkedin-skills-360" / "SKILL.md"
         self.assertTrue(skill.is_file())
         self.assertIn("invoke all 18 specialists independently", skill.read_text(encoding="utf-8"))
 
     def test_claude_emits_18_subagents_and_invokable_skill(self):
         results = installer.install(self.repo, "claude")
         target = self.repo / ".claude" / "agents"
-        self.assertEqual(len(results), 19)
+        self.assertEqual(len(results), 160)
         self.assertEqual(len(list(target.glob("*.md"))), 18)
         skill = self.repo / ".claude" / "skills" / "linkedin-skills-360" / "SKILL.md"
         self.assertTrue(skill.is_file())
         self.assertIn("allowed-tools: Agent", skill.read_text(encoding="utf-8"))
+        native_skills = self.repo / ".claude" / "skills"
+        self.assertEqual(len(list(native_skills.glob("*/SKILL.md"))), 142)
+        self.assertTrue((native_skills / "skill-000" / "SKILL.md").is_file())
 
     def test_codex_emits_18_custom_agents_and_orchestrator(self):
         results = installer.install(self.repo, "codex")
         target = self.repo / ".codex" / "agents"
-        self.assertEqual(len(results), 21)
+        self.assertEqual(len(results), 162)
         self.assertEqual(len(list(target.glob("*.toml"))), 19)
         config = (self.repo / ".codex" / "config.toml").read_text(encoding="utf-8")
         self.assertIn("max_concurrent_threads_per_session = 8", config)
@@ -86,7 +101,10 @@ class NativeInstallerTests(unittest.TestCase):
         coordinator = (target / "linkedin-skills-360-orchestrator.toml").read_text(encoding="utf-8")
         self.assertIn("Available specialist agents", coordinator)
         self.assertNotIn("independently executing linkedin-skills-360-orchestrator specialist", coordinator)
-        skill = self.repo / ".agents" / "skills" / "linkedin-skills-360" / "SKILL.md"
+        native_skills = self.repo / ".agents" / "skills"
+        self.assertEqual(len(list(native_skills.glob("*/SKILL.md"))), 142)
+        self.assertTrue((native_skills / "skill-000" / "SKILL.md").is_file())
+        skill = native_skills / "linkedin-skills-360" / "SKILL.md"
         self.assertTrue(skill.is_file())
         self.assertIn("quality-reviewer", skill.read_text(encoding="utf-8"))
 
