@@ -114,6 +114,84 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(len(tasks), 18)
         self.assertEqual(len({t.agent for t in tasks}), 18)
 
+    def test_full_team_reviewers_are_ordered_after_all_domain_specialists(self):
+        first_agent = next(
+            slug for slug in self.registry.agents
+            if slug not in {"quality-reviewer", "privacy-and-fairness-reviewer"}
+        )
+        plan = json.dumps({
+            "summary": "complete team",
+            "tasks": [{
+                "id": "seed",
+                "agent": first_agent,
+                "objective": "Start full-team review",
+                "skills": [],
+                "depends_on": [],
+            }],
+        })
+        runtime = AutonomousOrchestrator(self.registry, FakeClient([plan]), self.settings)
+        summary, tasks = runtime._plan("Run every specialist", all_agents=True)
+        task_by_agent = {task.agent: task for task in tasks}
+        domain_ids = {
+            task.task_id for task in tasks
+            if task.agent not in {"quality-reviewer", "privacy-and-fairness-reviewer"}
+        }
+        privacy = task_by_agent["privacy-and-fairness-reviewer"]
+        quality = task_by_agent["quality-reviewer"]
+        self.assertEqual(len(tasks), 18)
+        self.assertEqual(len(domain_ids), 16)
+        self.assertCountEqual(privacy.depends_on, domain_ids)
+        self.assertCountEqual(quality.depends_on, domain_ids | {privacy.task_id})
+
+    def test_full_team_run_executes_18_agents_and_reuses_sequential_reviewers(self):
+        first_agent = next(
+            slug for slug in self.registry.agents
+            if slug not in {"quality-reviewer", "privacy-and-fairness-reviewer"}
+        )
+        plan = json.dumps({
+            "summary": "complete team",
+            "tasks": [{
+                "id": "seed",
+                "agent": first_agent,
+                "objective": "Start full-team review",
+                "skills": [],
+                "depends_on": [],
+            }],
+        })
+        client = FakeClient([plan])
+        runtime = AutonomousOrchestrator(self.registry, client, self.settings)
+        started = []
+        domain_results = set()
+        privacy_seen = []
+        quality_seen = []
+
+        def fake_agent(task, goal, dependencies):
+            started.append(task.agent)
+            if task.agent not in {"quality-reviewer", "privacy-and-fairness-reviewer"}:
+                domain_results.add(task.agent)
+                return f"domain-result:{task.agent}"
+            if task.agent == "privacy-and-fairness-reviewer":
+                privacy_seen.append(set(domain_results))
+                return "privacy-review-complete"
+            privacy_seen.append(set(domain_results))
+            return "quality-review-complete"
+
+        with patch.object(runtime, "_run_agent", side_effect=fake_agent):
+            result = runtime.run("Run all specialist agents", all_agents=True)
+
+        self.assertEqual(len(started), 18)
+        self.assertEqual(len(set(started)), 18)
+        self.assertEqual(len(domain_results), 16)
+        self.assertEqual(len(privacy_seen), 2)
+        self.assertEqual(privacy_seen[0], domain_results)
+        self.assertEqual(privacy_seen[1], domain_results)
+        self.assertEqual(started[-1], "quality-reviewer")
+        self.assertEqual(result["specialists_executed"], 18)
+        self.assertEqual(result["specialists_skipped"], 0)
+        self.assertEqual(result["model_calls"], 2)  # planner + final synthesis only
+        self.assertEqual(result["privacy_review"], "privacy-review-complete")
+        self.assertEqual(result["quality_review"], "quality-review-complete")
+
     def test_plan_rejects_unknown_agent(self):
         client = FakeClient(['{"summary":"bad","tasks":[{"id":"one","agent":"made-up","objective":"x","skills":[],"depends_on":[]}]}'])
         runtime = AutonomousOrchestrator(self.registry, client, self.settings)
