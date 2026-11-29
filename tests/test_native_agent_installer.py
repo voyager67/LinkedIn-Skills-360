@@ -78,7 +78,13 @@ class NativeInstallerTests(unittest.TestCase):
         agent = (target / "job-hunter.toml").read_text(encoding="utf-8")
         self.assertIn('name = "job-hunter"', agent)
         self.assertIn("developer_instructions =", agent)
-        self.assertNotIn("\nmodel =", agent)
+        self.assertNotIn("\nmodel =", agent)        self.assertNotIn("\nmodel =", agent)
+        coordinator = (target / "linkedin-skills-360-orchestrator.toml").read_text(encoding="utf-8")
+        self.assertIn("Available specialist agents", coordinator)
+        self.assertNotIn("independently executing linkedin-skills-360-orchestrator specialist", coordinator)
+        skill = self.repo / ".agents" / "skills" / "linkedin-skills-360" / "SKILL.md"
+        self.assertTrue(skill.is_file())
+        self.assertIn("quality-reviewer", skill.read_text(encoding="utf-8"))
 
     def test_preexisting_user_agent_is_preserved_without_force(self):
         path = self.repo / ".codex" / "agents" / "job-hunter.toml"
