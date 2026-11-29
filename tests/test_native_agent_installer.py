@@ -113,7 +113,9 @@ class NativeInstallerTests(unittest.TestCase):
         self.assertIn("developer_instructions =", agent)
         self.assertNotIn("\nmodel =", agent)
         coordinator = (target / "linkedin-skills-360-orchestrator.toml").read_text(encoding="utf-8")
-        self.assertIn("Available specialist agents", coordinator)
+        coordinator_data = tomllib.loads(coordinator)
+        self.assertIn("Available specialist agents", coordinator_data["developer_instructions"])
+        self.assertNotIn("---\\nname: linkedin-skills-360", coordinator_data["developer_instructions"])
         self.assertNotIn("independently executing linkedin-skills-360-orchestrator specialist", coordinator)
         native_skills = self.repo / ".agents" / "skills"
         self.assertEqual(len(list(native_skills.glob("*/SKILL.md"))), 142)
