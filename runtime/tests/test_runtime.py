@@ -157,14 +157,14 @@ class RuntimeTests(unittest.TestCase):
     def test_budgeted_client_reserves_calls_for_review_and_synthesis(self):
         client = BudgetedClient(FakeClient(), limit=5)
         client.reserve(3)
-        self.assertEqual(client.generate("system", "one"), "ok")
-        self.assertEqual(client.generate("system", "two"), "ok")
+        self.assertEqual(client.generate("system", "one"), '{"action":"final","content":"ok"}')
+        self.assertEqual(client.generate("system", "two"), '{"action":"final","content":"ok"}')
         with self.assertRaises(ModelCallBudgetExceeded):
             client.generate("system", "three")
         client.reserve(2)
-        self.assertEqual(client.generate("system", "three"), "ok")
+        self.assertEqual(client.generate("system", "three"), '{"action":"final","content":"ok"}')
         client.reserve(0)
-        self.assertEqual(client.generate("system", "four"), "ok")
+        self.assertEqual(client.generate("system", "four"), '{"action":"final","content":"ok"}')
         self.assertEqual(client.calls, 4)
 
     def test_run_rejects_dependency_cycle(self):
