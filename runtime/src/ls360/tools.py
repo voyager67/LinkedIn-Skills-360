@@ -11,13 +11,16 @@ class ToolError(RuntimeError):
 
 
 class ToolBox:
-    """Read-only tools for repository skills and a user-controlled workspace."""
+    """Read-only tools for project references and a user-controlled workspace."""
 
+    REPOSITORY_READ_ROOTS = {"docs", "templates", "examples"}
+    REPOSITORY_READ_SUFFIXES = {".md", ".txt", ".csv", ".json", ".yaml", ".yml"}
     SECRET_PARTS = {".git", ".ssh", ".aws", ".config", "node_modules", "__pycache__"}
     SECRET_NAMES = {".env", "credentials.json", "secrets.json", "id_rsa", "id_ed25519"}
 
     def __init__(self, registry: Registry, workspace: Path):
         self.registry = registry
+        self.repo_root = registry.repo_root.resolve()
         self.workspace = workspace.resolve()
         self.workspace.mkdir(parents=True, exist_ok=True)
 
@@ -25,6 +28,7 @@ class ToolBox:
         return [
             {"name": "skills.search", "description": "Search the repository's skills by name or description.", "arguments": {"query": "string"}},
             {"name": "skills.read", "description": "Read one exact skill by slug.", "arguments": {"slug": "string"}},
+            {"name": "repository.read", "description": "Read a shared reference file from docs/, templates/ or examples/ only.", "arguments": {"path": "relative project reference path"}},
             {"name": "workspace.list", "description": "List readable files in the configured user workspace. Hidden and secret-like paths are excluded.", "arguments": {"path": "optional relative directory"}},
             {"name": "workspace.read", "description": "Read a text file inside the configured user workspace only.", "arguments": {"path": "relative file path"}},
             {"name": "workspace.search", "description": "Search text in readable files inside the configured user workspace.", "arguments": {"query": "string", "limit": "optional integer, maximum 30"}},
@@ -40,6 +44,20 @@ class ToolBox:
             raise ToolError("Access to hidden, credential or secret-like paths is blocked.")
         return candidate
 
+    def _safe_repository_path(self, relative: str) -> Path:
+        if not relative or Path(relative).is_absolute():
+            raise ToolError("A relative repository reference path is required.")
+        candidate = (self.repo_root / relative).resolve()
+        try:
+            rel = candidate.relative_to(self.repo_root)
+        except ValueError as exc:
+            raise ToolError("Path is outside the repository.") from exc
+        parts = rel.parts
+        if not parts or parts[0] not in self.REPOSITORY_READ_ROOTS:
+            raise ToolError("Repository reads are limited to docs/, templates/ and examples/.")
+        if any(part in self.SECRET_PARTS or part in self.SECRET_NAMES or part.startswith(".env") or part.startswith(".") for part in parts):
+            raise ToolError("Access to hidden, credential or secret-like paths is blocked.")
+        return candidate
     def call(self, name: str, arguments: dict[str, Any]) -> str:
         if name == "skills.search":
             query = str(arguments.get("query", "")).lower().strip()
@@ -53,6 +71,15 @@ class ToolBox:
             if not skill:
                 raise ToolError("Unknown skill slug. Search skills first.")
             return skill.content[:35000]
+        if name == "repository.read":
+            path = self._safe_repository_path(str(arguments.get("path", "")))
+            if not path.is_file():
+                raise ToolError("Repository reference file does not exist.")
+            if path.suffix.lower() not in self.REPOSITORY_READ_SUFFIXES:
+                raise ToolError("Only documentation/reference text files can be read from the repository.")
+            if path.stat().st_size > 1_000_000:
+                raise ToolError("Repository reference file exceeds the 1 MB read limit.")
+            return path.read_text(encoding="utf-8", errors="replace")[:50000]
         if name == "workspace.list":
             rel = str(arguments.get("path", "."))
             base = self._safe_path(rel)
