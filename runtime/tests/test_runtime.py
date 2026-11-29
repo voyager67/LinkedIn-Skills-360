@@ -348,6 +348,10 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(result["specialists_executed"], 1)
         self.assertEqual(result["model_calls"], 5)
         self.assertTrue(result["final"])
+        self.assertIn("privacy-and-fairness-reviewer", client.calls[2][0])
+        self.assertIn("quality-reviewer", client.calls[3][0])
+        self.assertIn("PRIVACY / FAIRNESS REVIEW FINDINGS", client.calls[3][1])
+        self.assertEqual(result["execution_order"], ["t1"])
 
     def test_run_isolates_specialist_failure_and_still_synthesizes(self):
         agent_slug = next(iter(self.registry.agents))
