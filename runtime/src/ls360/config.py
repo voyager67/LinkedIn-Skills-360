@@ -60,7 +60,7 @@ class Settings:
             max_parallel_agents=max(1, min(8, int(os.getenv("LS360_MAX_PARALLEL_AGENTS", "4")))),
             max_agent_steps=max(1, min(12, int(os.getenv("LS360_MAX_AGENT_STEPS", "6")))),
             max_agents_per_run=max(1, min(18, int(os.getenv("LS360_MAX_AGENTS", "6")))),
-            max_model_calls=max(5, min(500, int(os.getenv("LS360_MAX_MODEL_CALLS", "120")))),
+            max_model_calls=max(5, min(500, int(os.getenv("LS360_MAX_MODEL_CALLS", "160")))),
             brave_api_key=os.getenv("LS360_BRAVE_API_KEY"),
             workspace=Path(os.getenv("LS360_WORKSPACE", str(repo_root / ".ls360-workspace"))).expanduser().resolve(),
             output_dir=Path(os.getenv("LS360_OUTPUT_DIR", str(repo_root / ".ls360-output"))).expanduser().resolve(),
