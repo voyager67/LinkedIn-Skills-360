@@ -1,6 +1,6 @@
 # Agent hand-off protocol
 
-This document defines a portable coordination convention for the 18 specialist prompts and the orchestrator. It can be followed by a single LLM or adapted by an agent host that supports delegation. It is not a wire protocol, API, message broker or runtime.
+This document defines the coordination contract used by the optional local autonomous runtime. The runtime implements planning, dependency validation, bounded specialist execution, concurrent task scheduling, reviews and final synthesis. The YAML handoff/result shapes remain portable conventions; they are not a network wire protocol or hosted agent service.
 
 ## Responsibilities
 
