@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from ls360.cli import build_parser
 from ls360.config import Settings
 from ls360.orchestrator import AgentTask, AutonomousOrchestrator, BudgetedClient, ModelCallBudgetExceeded
 from ls360.providers import ModelClient
@@ -77,6 +78,14 @@ class RuntimeTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_cli_defaults_to_full_team_and_focused_mode_is_opt_in(self):
+        full_run = build_parser().parse_args(["run", "--goal", "Plan my next career move"])
+        self.assertFalse(full_run.focused_agents)
+        focused_run = build_parser().parse_args([
+            "run", "--focused-agents", "--goal", "Quick profile review"
+        ])
+        self.assertTrue(focused_run.focused_agents)
 
     def test_registry_discovers_all_agents_and_skills(self):
         self.assertEqual(len(self.registry.agents), 18)
