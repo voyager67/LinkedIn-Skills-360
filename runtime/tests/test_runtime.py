@@ -1,0 +1,174 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from ls360.config import Settings
+from ls360.orchestrator import AgentTask, AutonomousOrchestrator
+from ls360.providers import ModelClient
+from ls360.registry import Registry
+from ls360.tools import ToolBox, ToolError
+
+
+def make_fixture_repo(root: Path) -> Path:
+    (root / "agents").mkdir(parents=True)
+    (root / "skills").mkdir(parents=True)
+    (root / "agents" / "orchestrator.md").write_text("# Orchestrator", encoding="utf-8")
+    agent_slugs = [
+        "candidate-experience-partner", "career-growth-coach", "career-transition-advisor",
+        "content-strategist", "creator-community-manager", "hiring-process-designer",
+        "interview-coach", "job-hunter", "linkedin-ads-strategist", "outreach-writer",
+        "page-marketing-strategist", "privacy-and-fairness-reviewer", "profile-optimizer",
+        "quality-reviewer", "recruiter-assistant", "recruiter-operations-partner",
+        "research-analyst", "sales-development-strategist",
+    ]
+    for i, slug in enumerate(agent_slugs):
+        (root / "agents" / f"{slug}.md").write_text(f"# {slug}\n\n## Mission\nHelp with task {i}.", encoding="utf-8")
+    for i in range(141):
+        slug = f"skill-{i:03d}"
+        folder = root / "skills" / slug
+        folder.mkdir()
+        (folder / "SKILL.md").write_text(f"---\nname: {slug}\ndescription: >-\n  Workflow for task {i}.\n---\n\n# Skill", encoding="utf-8")
+    return root
+
+
+class FakeClient:
+    def __init__(self, responses: list[str] | None = None):
+        self.responses = list(responses or [])
+        self.calls = []
+
+    def generate(self, system: str, user: str) -> str:
+        self.calls.append((system, user))
+        if self.responses:
+            return self.responses.pop(0)
+        return '{"action":"final","content":"ok"}'
+
+
+class FakeResponse:
+    def __init__(self, payload: dict):
+        self.payload = json.dumps(payload).encode("utf-8")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self, limit=-1):
+        return self.payload[:limit]
+
+
+class RuntimeTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = make_fixture_repo(Path(self.temp.name) / "repo")
+        self.registry = Registry(self.root)
+        self.workspace = Path(self.temp.name) / "workspace"
+        self.workspace.mkdir()
+        (self.workspace / "resume.txt").write_text("Python, machine learning, projects", encoding="utf-8")
+        self.settings = Settings("ollama", "test-model", None, "http://127.0.0.1:11434", 5, 2, 2, 6, 120, None, self.workspace, Path(self.temp.name) / "out")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_registry_discovers_all_agents_and_skills(self):
+        self.assertEqual(len(self.registry.agents), 18)
+        self.assertEqual(len(self.registry.skills), 141)
+        self.assertIn("orchestrator", self.registry.orchestrator.lower())
+
+    def test_workspace_read_and_search(self):
+        tools = ToolBox(self.registry, self.workspace)
+        self.assertIn("machine learning", tools.call("workspace.read", {"path": "resume.txt"}))
+        self.assertIn("resume.txt", tools.call("workspace.search", {"query": "python"}))
+
+    def test_workspace_blocks_path_traversal_and_secrets(self):
+        tools = ToolBox(self.registry, self.workspace)
+        with self.assertRaises(ToolError):
+            tools.call("workspace.read", {"path": "../outside.txt"})
+        (self.workspace / ".env").write_text("TOKEN=never", encoding="utf-8")
+        with self.assertRaises(ToolError):
+            tools.call("workspace.read", {"path": ".env"})
+
+    def test_workspace_blocks_symlink_escape(self):
+        outside = Path(self.temp.name) / "outside.txt"
+        outside.write_text("private", encoding="utf-8")
+        link = self.workspace / "linked.txt"
+        try:
+            link.symlink_to(outside)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symlinks are unavailable in this environment")
+        tools = ToolBox(self.registry, self.workspace)
+        with self.assertRaises(ToolError):
+            tools.call("workspace.read", {"path": "linked.txt"})
+
+    def test_all_agents_expands_plan_to_every_role(self):
+        first_agent = next(iter(self.registry.agents))
+        plan = json.dumps({"summary": "all", "tasks": [{"id": "one", "agent": first_agent, "objective": "review roles", "skills": [], "depends_on": []}]})
+        client = FakeClient([plan])
+        runtime = AutonomousOrchestrator(self.registry, client, self.settings)
+        _, tasks = runtime._plan("career objective", all_agents=True)
+        self.assertEqual(len(tasks), 18)
+        self.assertEqual(len({t.agent for t in tasks}), 18)
+
+    def test_plan_rejects_unknown_agent(self):
+        client = FakeClient(['{"summary":"bad","tasks":[{"id":"one","agent":"made-up","objective":"x","skills":[],"depends_on":[]}]}'])
+        runtime = AutonomousOrchestrator(self.registry, client, self.settings)
+        with self.assertRaises(ValueError):
+            runtime._plan("career objective", all_agents=False)
+
+    def test_tool_loop_calls_workspace_tool_and_returns_final(self):
+        agent_slug = next(iter(self.registry.agents))
+        client = FakeClient([
+            '{"action":"tool","name":"workspace.read","arguments":{"path":"resume.txt"}}',
+            '{"action":"final","content":"Read the resume and found Python experience."}',
+        ])
+        runtime = AutonomousOrchestrator(self.registry, client, self.settings)
+        task = AgentTask("t1", agent_slug, "Review resume", [], [])
+        result = runtime._run_agent(task, "Review this resume", {})
+        self.assertIn("Python experience", result)
+        self.assertIn("Python, machine learning", client.calls[1][1])
+
+    def test_run_executes_specialists_then_reviewers_and_synthesis(self):
+        agent_slug = next(iter(self.registry.agents))
+        plan = json.dumps({"summary": "one agent plan", "tasks": [{"id": "t1", "agent": agent_slug, "objective": "Review profile", "skills": [], "depends_on": []}]})
+        client = FakeClient([plan])
+        runtime = AutonomousOrchestrator(self.registry, client, self.settings)
+        result = runtime.run("Review my profile")
+        self.assertEqual(result["specialists_executed"], 1)
+        self.assertEqual(result["model_calls"], 5)
+        self.assertTrue(result["final"])
+
+    def test_run_rejects_dependency_cycle(self):
+        a, b = list(self.registry.agents)[:2]
+        plan = json.dumps({"summary": "cycle", "tasks": [
+            {"id": "a", "agent": a, "objective": "A", "skills": [], "depends_on": ["b"]},
+            {"id": "b", "agent": b, "objective": "B", "skills": [], "depends_on": ["a"]},
+        ]})
+        runtime = AutonomousOrchestrator(self.registry, FakeClient([plan]), self.settings)
+        with self.assertRaises(ValueError):
+            runtime.run("Cycle test")
+
+    def test_openai_compatible_provider_uses_user_key(self):
+        settings = Settings("openai-compatible", "local-model", "user-key", "http://127.0.0.1:1234/v1", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
+        with patch("urllib.request.urlopen", return_value=FakeResponse({"choices": [{"message": {"content": "hello"}}]})) as mocked:
+            result = ModelClient(settings).generate("system", "user")
+        request = mocked.call_args.args[0]
+        self.assertEqual(result, "hello")
+        self.assertEqual(request.full_url, "http://127.0.0.1:1234/v1/chat/completions")
+        self.assertEqual(request.get_header("Authorization"), "Bearer user-key")
+
+    def test_gemini_provider_uses_user_key_and_model_endpoint(self):
+        settings = Settings("gemini", "gemini-test", "gemini-user-key", "https://generativelanguage.googleapis.com/v1beta", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
+        with patch("urllib.request.urlopen", return_value=FakeResponse({"candidates": [{"content": {"parts": [{"text": "hello"}]}}]})) as mocked:
+            result = ModelClient(settings).generate("system", "user")
+        request = mocked.call_args.args[0]
+        self.assertEqual(result, "hello")
+        self.assertIn("/models/gemini-test:generateContent", request.full_url)
+        self.assertEqual(request.get_header("X-goog-api-key"), "gemini-user-key")
+
+
+if __name__ == "__main__":
+    unittest.main()
