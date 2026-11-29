@@ -53,7 +53,7 @@ def antigravity_agent(slug: str, description: str, body: str, primary: bool = Fa
         "---\n"
         f"name: {json.dumps(slug)}\n"
         f"description: {json.dumps(description)}\n"
-        "tools:\n  - view_file\n  - grep_search\n" + ("  - invoke_subagent\n" if primary else "")
+        "tools:\n  - view_file\n  - grep_search\n" + ("  - invoke_subagent\n" if primary else "") +
         f"mainAgent: {'true' if primary else 'false'}\n"
         f"subagent: {'false' if primary else 'true'}\n"
         "model: inherit\n"
