@@ -110,15 +110,27 @@ Official references:
 
 ### Install and use
 
-1. Install Antigravity CLI using the current [official Antigravity documentation](https://antigravity.google/docs/cli-overview).
-2. Sign in with the personal Google account that has the relevant plan entitlement.
-3. From the repository root, run:
+1. Install Antigravity CLI using the official [getting-started guide](https://antigravity.google/docs/getting-started). On macOS/Linux, run the official installer; on Windows PowerShell, use the PowerShell installer:
+On macOS/Linux:
 
-<pre><code>python scripts/install_native_agents.py --antigravity
-antigravity
+<pre><code>curl -fsSL https://antigravity.google/cli/install.sh | bash
+agy --version
 </code></pre>
 
-4. In the Antigravity CLI, type /agents and select linkedin-skills-360-orchestrator as the primary agent.
+On Windows PowerShell:
+
+<pre><code>irm https://antigravity.google/cli/install.ps1 | iex
+agy --version
+</code></pre>
+
+2. Sign in with the personal Google account that has the relevant plan entitlement.
+3. From the repository root, generate the agent pack and launch the documented CLI command:
+
+<pre><code>python scripts/install_native_agents.py --antigravity
+agy
+</code></pre>
+
+4. In Antigravity CLI, type /agents and select linkedin-skills-360-orchestrator as the primary agent.
 5. Give it the outcome you want. The primary coordinator can delegate to the installed custom subagents using native Antigravity subagent invocation. Use /agents to inspect running and completed subagents.
 
 The generator creates workspace-scoped definitions under .agents/agents/. Each specialist has subagent: true and inherits the parent model tier by default. The primary coordinator has mainAgent: true.
