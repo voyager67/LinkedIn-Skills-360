@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -71,6 +72,9 @@ class NativeInstallerTests(unittest.TestCase):
         native_skills = self.repo / ".agents" / "skills"
         self.assertEqual(len(list(native_skills.glob("*/SKILL.md"))), 142)
         self.assertTrue((native_skills / "skill-000" / "SKILL.md").is_file())
+        for source in sorted((self.repo / "skills").glob("*/SKILL.md")):
+            mirrored = native_skills / source.parent.name / "SKILL.md"
+            self.assertEqual(mirrored.read_bytes(), source.read_bytes())
         skill = native_skills / "linkedin-skills-360" / "SKILL.md"
         self.assertTrue(skill.is_file())
         self.assertIn("invoke all 18 specialists independently", skill.read_text(encoding="utf-8"))
@@ -92,6 +96,11 @@ class NativeInstallerTests(unittest.TestCase):
         target = self.repo / ".codex" / "agents"
         self.assertEqual(len(results), 162)
         self.assertEqual(len(list(target.glob("*.toml"))), 19)
+        for agent_file in target.glob("*.toml"):
+            parsed = tomllib.loads(agent_file.read_text(encoding="utf-8"))
+            self.assertIn("name", parsed)
+            self.assertIn("description", parsed)
+            self.assertIn("developer_instructions", parsed)
         config = (self.repo / ".codex" / "config.toml").read_text(encoding="utf-8")
         self.assertIn("max_concurrent_threads_per_session = 8", config)
         agent = (target / "job-hunter.toml").read_text(encoding="utf-8")
