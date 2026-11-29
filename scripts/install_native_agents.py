@@ -167,20 +167,35 @@ def write_file(path: Path, content: str, force: bool, dry_run: bool) -> str:
 
 def write_codex_config(path: Path, force: bool, dry_run: bool) -> str:
     """Enable native parallel subagents without overwriting an existing user setting."""
-    default = "[agents]\\nmax_concurrent_threads_per_session = 8\\n"
     if not path.exists():
-        return write_file(path, default, force, dry_run)
+        return write_file(
+            path,
+            "[agents]\nmax_concurrent_threads_per_session = 8\n",
+            force,
+            dry_run,
+        )
 
     existing = path.read_text(encoding="utf-8")
-    if re.search(r"^\\s*max_concurrent_threads_per_session\\s*=", existing, re.M):
-        return "existing concurrency setting preserved"
-    section = re.search(r"^\\[agents\\]\\s*$", existing, re.M)
-    if section:
-        insert_at = section.end()
-        updated = existing[:insert_at] + "\\nmax_concurrent_threads_per_session = 8" + existing[insert_at:]
+    lines = existing.splitlines()
+    section = next(
+        (i for i, line in enumerate(lines) if re.match(r"^\s*\[agents\]\s*(?:#.*)?$", line)),
+        None,
+    )
+    if section is None:
+        lines.extend(["", "[agents]", "max_concurrent_threads_per_session = 8"])
     else:
-        separator = "" if not existing or existing.endswith("\\n") else "\\n"
-        updated = existing + separator + "\\n[agents]\\nmax_concurrent_threads_per_session = 8\\n"
+        next_section = next(
+            (i for i in range(section + 1, len(lines)) if re.match(r"^\s*\[.+\]\s*(?:#.*)?$", lines[i])),
+            len(lines),
+        )
+        if any(
+            re.match(r"^\s*max_concurrent_threads_per_session\s*=", line)
+            for line in lines[section + 1:next_section]
+        ):
+            return "existing concurrency setting preserved"
+        lines.insert(section + 1, "max_concurrent_threads_per_session = 8")
+
+    updated = "\n".join(lines) + ("\n" if existing.endswith("\n") or not existing else "\n")
     if not dry_run:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(updated, encoding="utf-8")
