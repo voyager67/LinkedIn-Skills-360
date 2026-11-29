@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "install_native_agents.py"
+spec = importlib.util.spec_from_file_location("native_agent_installer", SCRIPT)
+installer = importlib.util.module_from_spec(spec)
+assert spec and spec.loader
+spec.loader.exec_module(installer)
+
+AGENTS = [
+    "candidate-experience-partner", "career-growth-coach", "career-transition-advisor",
+    "content-strategist", "creator-community-manager", "hiring-process-designer",
+    "interview-coach", "job-hunter", "linkedin-ads-strategist", "outreach-writer",
+    "page-marketing-strategist", "privacy-and-fairness-reviewer", "profile-optimizer",
+    "quality-reviewer", "recruiter-assistant", "recruiter-operations-partner",
+    "research-analyst", "sales-development-strategist",
+]
+
+
+def make_repo(root: Path) -> Path:
+    (root / "agents").mkdir(parents=True)
+    (root / "skills").mkdir()
+    (root / "agents" / "orchestrator.md").write_text("# Canonical orchestrator\n", encoding="utf-8")
+    for slug in AGENTS:
+        (root / "agents" / f"{slug}.md").write_text(
+            f"# {slug}\n\n## Mission\nSpecialist mission for {slug}.\n\n## Boundaries\nStay safe.\n",
+            encoding="utf-8",
+        )
+    return root
+
+
+class NativeInstallerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.repo = make_repo(Path(self.temp.name) / "repo")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_antigravity_emits_18_subagents_and_primary_coordinator(self):
+        results = installer.install(self.repo, "antigravity")
+        target = self.repo / ".agents" / "agents"
+        self.assertEqual(len(results), 19)
+        self.assertEqual(len(list(target.glob("*.md"))), 19)
+        primary = (target / "linkedin-skills-360-orchestrator.md").read_text(encoding="utf-8")
+        self.assertIn("mainAgent: true", primary)
+        self.assertIn("subagent: false", primary)
+        specialist = (target / "job-hunter.md").read_text(encoding="utf-8")
+        self.assertIn("subagent: true", specialist)
+        self.assertIn("Specialist mission for job-hunter", specialist)
+
+    def test_claude_emits_18_subagents_and_invokable_skill(self):
+        results = installer.install(self.repo, "claude")
+        target = self.repo / ".claude" / "agents"
+        self.assertEqual(len(results), 19)
+        self.assertEqual(len(list(target.glob("*.md"))), 18)
+        skill = self.repo / ".claude" / "skills" / "linkedin-skills-360" / "SKILL.md"
+        self.assertTrue(skill.is_file())
+        self.assertIn("allowed-tools: Agent", skill.read_text(encoding="utf-8"))
+
+    def test_codex_emits_18_custom_agents_and_orchestrator(self):
+        results = installer.install(self.repo, "codex")
+        target = self.repo / ".codex" / "agents"
+        self.assertEqual(len(results), 19)
+        self.assertEqual(len(list(target.glob("*.toml"))), 19)
+        agent = (target / "job-hunter.toml").read_text(encoding="utf-8")
+        self.assertIn('name = "job-hunter"', agent)
+        self.assertIn("developer_instructions =", agent)
+        self.assertNotIn("\nmodel =", agent)
+
+    def test_preexisting_user_agent_is_preserved_without_force(self):
+        path = self.repo / ".codex" / "agents" / "job-hunter.toml"
+        path.parent.mkdir(parents=True)
+        path.write_text("custom user content", encoding="utf-8")
+        results = installer.install(self.repo, "codex", force=False)
+        self.assertEqual(path.read_text(encoding="utf-8"), "custom user content")
+        self.assertIn("preserved", dict(results)[str(path.relative_to(self.repo))])
+
+    def test_missing_specialist_is_rejected(self):
+        (self.repo / "agents" / "sales-development-strategist.md").unlink()
+        with self.assertRaises(ValueError):
+            installer.load_agents(self.repo)
+
+
+if __name__ == "__main__":
+    unittest.main()
