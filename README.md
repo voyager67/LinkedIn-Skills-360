@@ -64,7 +64,7 @@ Counts are derived from repository contents. They describe the library, not adop
 
 ## Meet the multi-agent team
 
-The orchestrator selects the smallest useful workflow, hands bounded context to specialists and routes public-facing or sensitive work through quality and privacy review.
+The orchestrator runs all 16 domain specialists as independent agents by default, then performs separate privacy/fairness and quality reviews. Focused mode is an explicit lower-usage option.
 
 ```mermaid
 flowchart TD
@@ -98,7 +98,7 @@ flowchart TD
 
 The 18 specialist role prompts cover profile optimization, job search, outreach, interviews, recruiting, content, career transition, research, quality, privacy/fairness, sales, company pages, ads, creator/community, candidate experience, recruiter operations and hiring-process design. See the [agent directory](agents/) and [handoff protocol](docs/agent-protocol.md).
 
-**Execution model:** the Markdown files define portable specialist roles and workflows. The repository now also includes an optional local BYO-model runtime that turns them into separate specialist model calls, validates dependencies, runs independent tasks concurrently, and performs quality/privacy reviews before synthesis. The runtime calls only a model endpoint configured by the user; see [Autonomous Runtime](runtime/README.md). MCP integration is optional and requires a compatible host.
+**Execution model:** the 18 Markdown role files are executable specialists, not just prompt examples. By default, the standalone runtime invokes all 16 domain roles as separate model calls, runs independent tasks concurrently, then executes privacy/fairness and quality reviewers in sequence before synthesis. Native host packs provide the same 18-role workflow inside supported signed-in AI hosts. The project calls only the user's own model account or local model; see [Autonomous Runtime](runtime/README.md).
 
 ## Built for every professional path
 
@@ -159,11 +159,11 @@ ls360 run --goal "Build a job-search plan using my redacted resume in .ls360-wor
 
 Choose local Ollama for local inference without a model API charge, or configure your own hosted API key and pay the provider directly. The project does not proxy inference through maintainer-owned credits. Consumer chat subscriptions are not automatically API access. Optional MCP support exposes discovery and autonomous-run tools to compatible AI hosts. See [runtime setup, costs and limitations](runtime/README.md).
 
-The planner normally selects the smallest relevant specialist team. Use the explicit all-agents mode only when you want all 18 specialist roles to execute independently; it uses more model calls. Autonomous execution produces drafts, research and plans, not unauthorized LinkedIn account actions.
+All 18 specialist roles execute independently by default: 16 domain agents, then privacy/fairness review, then quality review. This uses substantially more of the user's model allowance than a single response. Add `--focused-agents` to the local CLI, or explicitly request focused mode in a native host, only when you prefer fewer agents. Autonomous execution produces drafts, research and plans, not unauthorized LinkedIn account actions.
 
 ## Use your own AI subscription with native agents
 
-The native agent-pack installer deploys the canonical **18 specialist agents and all 141 skills** into the native discovery format for Codex CLI, Claude Code and Google Antigravity CLI. Each specialist runs as an independent subagent under the user's signed-in AI account; each host enforces its own usage quota and limits.
+The native installer deploys the canonical **18 specialist agents and all 141 skills** into Codex CLI, Claude Code and Google Antigravity CLI. A separate [ChatGPT Work adapter](adapters/chatgpt-work.md) uses Work's built-in subagents. In each supported host, the coordinator invokes all 16 domain specialists independently, then the two reviewers; the host runs them under the user's signed-in account and enforces its own usage limits.
 
 From the repository root:
 
@@ -176,9 +176,9 @@ Then start the AI tool and use the LinkedIn Skills 360 coordinator. The native i
 - **Claude Code:** 18 subagents in `.claude/agents/`; 141 skills plus `/linkedin-skills-360` in `.claude/skills/`.
 - **Google Antigravity CLI:** 18 subagents plus the primary coordinator in `.agents/agents/`; 141 skills plus the coordinator skill in `.agents/skills/`.
 
-No maintainer API key or hosted inference service is used. The user's own subscription quotas and usage limits apply; independent agent calls use more of that allowance than a single-model response. Ordinary AI chat interfaces without native subagent support cannot execute independent agents just by receiving a repository URL. The separate local runtime supports Ollama or user-owned API endpoints.
+No maintainer API key or hosted inference service is used. The user's own subscription quotas and usage limits apply; an 18-agent run uses materially more allowance than a single-model response. Ordinary chat interfaces without native delegation cannot execute independent agents just by receiving a repository URL. The standalone runtime supports local Ollama or user-owned API endpoints; it does not convert consumer subscriptions into API access.
 
-See [native host installation and subscription billing notes](docs/native-hosts.md). Complete the [18-agent native execution smoke test](docs/native-host-smoke-test.md) before claiming your host integration is verified.
+See [native host installation and subscription billing notes](docs/native-hosts.md), [ChatGPT Work setup](adapters/chatgpt-work.md), and the [18-agent native execution smoke test](docs/native-host-smoke-test.md). A passing CI run validates code and generated host files; only a real signed-in host run verifies live delegation.
 ## Quality, privacy and trust
 
 - **Evidence before adjectives:** never invent achievements, numbers, credentials, employment history or candidate qualifications.
