@@ -75,8 +75,10 @@ class NativeInstallerTests(unittest.TestCase):
     def test_codex_emits_18_custom_agents_and_orchestrator(self):
         results = installer.install(self.repo, "codex")
         target = self.repo / ".codex" / "agents"
-        self.assertEqual(len(results), 20)
+        self.assertEqual(len(results), 21)
         self.assertEqual(len(list(target.glob("*.toml"))), 19)
+        config = (self.repo / ".codex" / "config.toml").read_text(encoding="utf-8")
+        self.assertIn("max_concurrent_threads_per_session = 8", config)
         agent = (target / "job-hunter.toml").read_text(encoding="utf-8")
         self.assertIn('name = "job-hunter"', agent)
         self.assertIn("developer_instructions =", agent)
@@ -95,6 +97,24 @@ class NativeInstallerTests(unittest.TestCase):
         results = installer.install(self.repo, "codex", force=False)
         self.assertEqual(path.read_text(encoding="utf-8"), "custom user content")
         self.assertIn("preserved", dict(results)[str(path.relative_to(self.repo))])
+
+    def test_codex_config_merges_agents_section_without_clobbering_settings(self):
+        path = self.repo / ".codex" / "config.toml"
+        path.parent.mkdir(parents=True)
+        path.write_text('model = "inherit"\\n\\n[agents]\\n', encoding="utf-8")
+        result = installer.write_codex_config(path, force=False, dry_run=False)
+        content = path.read_text(encoding="utf-8")
+        self.assertEqual(result, "added concurrency setting")
+        self.assertIn('model = "inherit"', content)
+        self.assertIn("[agents]\\nmax_concurrent_threads_per_session = 8", content)
+
+    def test_codex_config_preserves_existing_concurrency_value(self):
+        path = self.repo / ".codex" / "config.toml"
+        path.parent.mkdir(parents=True)
+        path.write_text("[agents]\\nmax_concurrent_threads_per_session = 4\\n", encoding="utf-8")
+        result = installer.write_codex_config(path, force=True, dry_run=False)
+        self.assertEqual(result, "existing concurrency setting preserved")
+        self.assertIn("max_concurrent_threads_per_session = 4", path.read_text(encoding="utf-8"))
 
     def test_missing_specialist_is_rejected(self):
         (self.repo / "agents" / "sales-development-strategist.md").unlink()
