@@ -98,12 +98,10 @@ def antigravity_agent(slug: str, description: str, body: str, primary: bool = Fa
         tail = (
             "\n\n## Coordinator responsibilities\n\n"
             "You are the LinkedIn Skills 360 primary coordinator. Read agents/orchestrator.md before planning. "
-            "Use Antigravity native subagent invocation to delegate all 16 domain roles as separate independent sessions to the installed "
-            "specialists. Start independent roles concurrently when possible; batch only when the host concurrency limit requires it. Wait for every result or record its failure, and pass dependency outputs "
-            "to later tasks, and reconcile conflicts. Always run privacy-and-fairness-reviewer after all domain roles and quality-reviewer after privacy, before synthesis. "
-            ""
-            "Use a smaller 1–6-agent team only when the user explicitly requests focused/lower-usage mode. Never claim a subagent ran unless it was invoked.\n"\n        )"
-            "sufficient team. Never claim a subagent ran unless it was invoked.\n"
+            "By default, invoke all 16 domain specialists as separate native subagents. Launch independent roles concurrently when possible; batch only when the host concurrency limit requires it. "
+            "Wait for every result or record its failure. Pass dependency outputs to later tasks, reconcile conflicts, then invoke privacy-and-fairness-reviewer on the full domain result set. "
+            "After privacy review completes, invoke quality-reviewer on all domain outputs plus privacy findings, then synthesize the result. "
+            "Use a smaller 1–6-agent team only when the user explicitly requests focused/lower-usage mode. Never claim a subagent ran unless it was invoked.\n"
         )
     else:
         tail = "\n\n" + safety_contract(slug) + "\n"
