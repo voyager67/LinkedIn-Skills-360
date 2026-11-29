@@ -7,6 +7,10 @@ For a multi-step task, provide `agents/orchestrator.md` plus the primary special
 Do not assume that sharing a GitHub repository URL installs the skills or makes them persistently available. Avoid uploading full resumes or candidate records when a redacted excerpt is sufficient.
 
 
+## Full multi-agent execution in ChatGPT Work
+
+For an eligible account, use [ChatGPT Work](chatgpt-work.md) to run all 18 specialists as native subagents under the signed-in ChatGPT account. This is distinct from ordinary ChatGPT chat and from the local runtime's API-key configuration.
+
 ## Autonomous local runtime
 
 For execution beyond prompt-only sequential coordination, install the local runtime described in [runtime setup](../runtime/README.md). It can also expose tools through its optional MCP server when the ChatGPT application/client being used supports local MCP server configuration.
