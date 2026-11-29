@@ -178,7 +178,7 @@ Then start the AI tool and use the LinkedIn Skills 360 coordinator. The native i
 
 No maintainer API key or hosted inference service is used. The user's own subscription quotas and usage limits apply; independent agent calls use more of that allowance than a single-model response. Ordinary AI chat interfaces without native subagent support cannot execute independent agents just by receiving a repository URL. The separate local runtime supports Ollama or user-owned API endpoints.
 
-See [native host installation and subscription billing notes](docs/native-hosts.md).
+See [native host installation and subscription billing notes](docs/native-hosts.md). Complete the [18-agent native execution smoke test](docs/native-host-smoke-test.md) before claiming your host integration is verified.
 ## Quality, privacy and trust
 
 - **Evidence before adjectives:** never invent achievements, numbers, credentials, employment history or candidate qualifications.
