@@ -14,7 +14,7 @@ From the root of the repository, run:
 <pre><code>python scripts/install_native_agents.py --all
 </code></pre>
 
-The generator reads the canonical role prompts from agents/ and creates host-native agent files. It creates 18 specialist definitions and one primary coordinator for each applicable host. It preserves existing files rather than overwriting them. Use --force only when you intentionally want to replace existing generated definitions.
+The generator reads the canonical role prompts from agents/ and all 141 canonical SKILL.md workflows from skills/. It creates 18 specialist definitions, a primary coordinator and a host-native copy of every skill for each applicable host. It preserves existing files rather than overwriting them. Use --force only when you intentionally want to replace existing generated definitions.
 
 Install only one host when preferred:
 
@@ -50,7 +50,7 @@ codex
 <pre><code>$linkedin-skills-360 I want a complete AI/ML internship search and profile strategy.
 </code></pre>
 
-Project-scoped custom agents are generated in .codex/agents/, the reusable coordinator skill in .agents/skills/linkedin-skills-360/SKILL.md, and the installer adds `max_concurrent_threads_per_session = 8` to `.codex/config.toml` without overwriting an existing concurrency choice. Codex discovers project custom-agent TOML files from .codex/agents/ and project skills from .agents/skills/. Its subagents inherit the parent session's provider, permissions and MCP servers. Current Codex releases enable subagent workflows by default; the coordinator requests native parallel delegation explicitly and waits for all requested results.
+Project-scoped custom agents are generated in .codex/agents/, all 141 native skills plus the reusable coordinator skill in .agents/skills/, and the installer adds `max_concurrent_threads_per_session = 8` to `.codex/config.toml` without overwriting an existing concurrency choice. Codex discovers project custom-agent TOML files from .codex/agents/ and project skills from .agents/skills/. Its subagents inherit the parent session's provider, permissions and MCP servers. Current Codex releases enable subagent workflows by default; the coordinator requests native parallel delegation explicitly and waits for all requested results.
 
 ## Claude Code — Claude Pro, Max or Ultra
 
@@ -87,7 +87,7 @@ In PowerShell:
 <pre><code>/linkedin-skills-360 I want a complete AI/ML internship search and profile strategy.
 </code></pre>
 
-Specialists are generated under .claude/agents/. The main workflow is a reusable Claude Code skill under .claude/skills/linkedin-skills-360/SKILL.md. The parent uses Claude Code's native Agent tool to delegate independent tasks and collect their results.
+Specialists are generated under .claude/agents/. All 141 native skills and the main workflow skill are generated under .claude/skills/. The parent uses Claude Code's native Agent tool to delegate independent tasks and collect their results.
 
 ## Google Antigravity CLI — Google account
 
@@ -132,7 +132,7 @@ To prevent the account from purchasing extra credits after its included quota is
 
 **Jio partner-bundle note (India):** Google Antigravity's support forum has clarified that the 18-month Jio Google AI Pro offer receives Pro-level quota refreshes on the included Gemini 3.8 Flash model, but partner-bundled promotional access may not include every model available to directly billed Google AI Pro subscribers. Check the actual Antigravity model picker for the signed-in account; do not assume the Jio offer has the same model entitlements as a directly billed Pro plan. See [Google Antigravity's Jio-plan clarification](https://discuss.ai.google.dev/t/will-jio-bundled-google-ai-pro-users-get-access-to-gemini-4-hydrogen-in-antigravity/202496).
 
-The generator creates workspace-scoped definitions under .agents/agents/ and the reusable orchestrator skill under .agents/skills/linkedin-skills-360/SKILL.md. The primary coordinator loads the canonical 141 skills and the LinkedIn Skills 360 orchestration skill; each specialist is marked subagent: true and inherits the parent model tier by default. The primary coordinator has mainAgent: true and the invoke_subagent capability.
+The generator creates workspace-scoped definitions under .agents/agents/ and all 141 canonical skill folders plus the reusable orchestrator skill under .agents/skills/. The primary coordinator loads the canonical skills and the LinkedIn Skills 360 orchestration skill; each specialist is marked subagent: true and inherits the parent model tier by default. The primary coordinator has mainAgent: true and the invoke_subagent capability.
 
 ## What happens when an agent runs?
 
