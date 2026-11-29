@@ -148,7 +148,7 @@ Set LS360_BRAVE_API_KEY using a key from your own Brave Search account to enable
 
 ## Connect an MCP-capable AI application
 
-The optional Model Context Protocol server exposes specialist discovery, skill search/read and the run_autonomous tool to a compatible host.
+The optional Model Context Protocol server exposes specialist discovery, skill search/read and the run_autonomous tool to a compatible host. The MCP tool also runs all 18 roles by default; set its all_agents argument to false only for a focused, lower-usage workflow.
 
 The MCP Python SDK v2 requires Python 3.11+. Install the optional dependency in that environment.
 
