@@ -199,6 +199,25 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             runtime._plan("career objective", all_agents=False)
 
+    def test_ordinary_plan_keeps_reviewers_as_post_task_stages(self):
+        plan = json.dumps({"summary": "ordinary plan", "tasks": [
+            {"id": "job", "agent": "job-hunter", "objective": "Find relevant roles", "skills": [], "depends_on": []},
+            {"id": "privacy", "agent": "privacy-and-fairness-reviewer", "objective": "Review privacy", "skills": [], "depends_on": []},
+            {"id": "quality", "agent": "quality-reviewer", "objective": "Review quality", "skills": [], "depends_on": []},
+        ]})
+        runtime = AutonomousOrchestrator(self.registry, FakeClient([plan]), self.settings)
+        _, tasks = runtime._plan("Find relevant roles", all_agents=False)
+        self.assertEqual([task.agent for task in tasks], ["job-hunter"])
+
+    def test_ordinary_plan_rejects_domain_dependency_on_final_reviewer(self):
+        plan = json.dumps({"summary": "invalid ordinary plan", "tasks": [
+            {"id": "privacy", "agent": "privacy-and-fairness-reviewer", "objective": "Review privacy", "skills": [], "depends_on": []},
+            {"id": "job", "agent": "job-hunter", "objective": "Find relevant roles", "skills": [], "depends_on": ["privacy"]},
+        ]})
+        runtime = AutonomousOrchestrator(self.registry, FakeClient([plan]), self.settings)
+        with self.assertRaisesRegex(ValueError, "cannot depend on final review agents"):
+            runtime._plan("Find relevant roles", all_agents=False)
+
     def test_tool_loop_calls_workspace_tool_and_returns_final(self):
         agent_slug = next(iter(self.registry.agents))
         client = FakeClient([
