@@ -146,8 +146,8 @@ def codex_agent(
 def claude_orchestrator_skill(agents: dict[str, tuple[str, str]]) -> str:
     shared = native_orchestrator_skill(agents)
     return shared.replace(
-        "description: Coordinate LinkedIn Skills 360 professional workflows using the 18 independent specialist agents and the canonical 141 skill workflows.\\n",
-        "description: Coordinate LinkedIn Skills 360 professional workflows using the 18 independent specialist agents and the canonical 141 skill workflows.\\nargument-hint: Describe the professional outcome you want to achieve\\nallowed-tools: Agent, Read, Grep, Glob, WebSearch, WebFetch\\n",
+        "description: Coordinate LinkedIn Skills 360 professional workflows using the 18 independent specialist agents and the canonical 141 skill workflows.\n",
+        "description: Coordinate LinkedIn Skills 360 professional workflows using the 18 independent specialist agents and the canonical 141 skill workflows.\nargument-hint: Describe the professional outcome you want to achieve\nallowed-tools: Agent, Read, Grep, Glob, WebSearch, WebFetch\n",
     )
 
 
