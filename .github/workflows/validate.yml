@@ -35,3 +35,10 @@ jobs:
         run: python -m unittest discover -s runtime/tests -v
       - name: Check runtime CLI
         run: ls360 --help
+      - name: Install optional MCP SDK v2
+        run: python -m pip install "mcp>=2.0.0,<3"
+      - name: Smoke-test MCP server construction and tool registration
+        env:
+          PYTHONPATH: runtime/src
+          LS360_REPO_ROOT: ${{ github.workspace }}
+        run: python -c "from ls360.mcp_server import _mcp_server; server = _mcp_server(); assert server is not None; print('MCP server registered successfully')"
