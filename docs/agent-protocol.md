@@ -56,7 +56,7 @@ specialist_result:
 5. Never merge conflicting claims silently. Identify the conflict and use a primary source or ask the user.
 6. Do not send sensitive candidate, employee, client or personal information to more specialists than required.
 7. When the host lacks delegation, execute the same steps sequentially in one context and state that no separate agents were run.
-8. Require final review for public-facing, sensitive, high-impact or employment-related outputs.
+8. Run Privacy & Fairness Reviewer after all selected domain specialists, then Quality Reviewer after privacy review, on every default full-team run and every focused run.
 
 ## Untrusted content
 
