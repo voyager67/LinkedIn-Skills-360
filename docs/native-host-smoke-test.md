@@ -20,6 +20,7 @@ Expected files:
 | Codex CLI | 19 TOML files in .codex/agents/ | 141 canonical skills + one orchestrator skill in .agents/skills/ |
 | Claude Code | 18 Markdown subagents in .claude/agents/ | 141 canonical skills + one orchestrator skill in .claude/skills/ |
 | Antigravity CLI | 18 Markdown subagents + one primary coordinator in .agents/agents/ | 141 canonical skills + one orchestrator skill in .agents/skills/ |
+| ChatGPT Work | Hosted subagents launched at runtime; no local agent files | Make role prompts and relevant skills available through an attached ZIP or approved connected source |
 
 The expected role slugs are the 18 Markdown files under agents/ excluding orchestrator.md. Do not count the primary coordinator as a specialist.
 
@@ -30,6 +31,7 @@ Use the native CLI and sign in with the subscription account you intend to use.
 - **Codex CLI:** sign in through the ChatGPT account flow, not API-key authentication. Do not set OPENAI_API_KEY for this subscription-backed test.
 - **Claude Code:** sign in with the Claude Pro, Max or Ultra account. Ensure ANTHROPIC_API_KEY is not set; otherwise Claude Code can use API billing rather than the included subscription allowance.
 - **Antigravity CLI:** sign in with the Google account whose plan/quota you intend to use. If you must not permit paid overages, set Antigravity's AI Credit Overages to Never before the test.
+- **ChatGPT Work:** use an account/workspace where Work and its subagent capability are enabled. It uses the signed-in account's Work allowance; a separate API key is not required. Follow [the Work adapter](../adapters/chatgpt-work.md) to attach or connect repository source.
 
 All 18 agent calls consume the selected account's normal usage allowance. This does not use LinkedIn Skills 360 maintainer credits. Do not run the test if your plan quota is exhausted or you do not wish to use it.
 
@@ -38,6 +40,7 @@ All 18 agent calls consume the selected account's normal usage allowance. This d
 - **Codex CLI:** from the repository root, start codex and invoke the project skill with $linkedin-skills-360.
 - **Claude Code:** from the repository root, start claude and invoke /linkedin-skills-360.
 - **Antigravity CLI:** from the repository root, start agy, open /agents, and select linkedin-skills-360-orchestrator as the primary agent.
+- **ChatGPT Work:** start a Work task, attach the repository ZIP or use an approved connected source, then paste the smoke-test prompt below. Work is hosted; the repo is not installed as local custom-agent files.
 
 Paste the following smoke-test objective:
 
@@ -95,4 +98,4 @@ Save the host transcript or execution trace with the repository commit SHA, host
 - If the host prints the role description instead of invoking a subagent, it has not passed. Ask it to use the native subagent tool and return the real invocation result.
 - If the host reports a usage/quota limit, stop the test. Do not enable paid overages or insert an API key merely to make the test pass.
 - If a specialist fails, record the failure. Do not count a retry and the original attempt as two distinct roles.
-- If an ordinary chat product cannot launch independent subagents, use its supported native CLI/agent host or the standalone local BYO-model runtime (runtime/README.md). Pasting the repository URL into a regular chat does not create 18 separate agents.
+- If an ordinary chat product cannot launch independent subagents, use its supported native CLI/agent host or the standalone local BYO-model runtime (runtime/README.md). Pasting the repository URL into a regular chat does not create 18 separate agents. ChatGPT Work is a supported hosted route only when its native subagent feature is available.
