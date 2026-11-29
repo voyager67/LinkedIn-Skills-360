@@ -52,7 +52,7 @@ class NativeInstallerTests(unittest.TestCase):
         self.assertIn("  - invoke_subagent", primary)
         self.assertIn("  - search_web", primary)
         self.assertTrue(primary.startswith("---\nname:"))
-        self.assertIn("skills:\n  - skills\n  - .agents/skills/linkedin-skills-360", primary)
+        self.assertNotIn("skills:", primary)
         specialist = (target / "job-hunter.md").read_text(encoding="utf-8")
         self.assertTrue(specialist.startswith("---\nname:"))
         self.assertIn("subagent: true", specialist)
@@ -101,17 +101,17 @@ class NativeInstallerTests(unittest.TestCase):
     def test_codex_config_merges_agents_section_without_clobbering_settings(self):
         path = self.repo / ".codex" / "config.toml"
         path.parent.mkdir(parents=True)
-        path.write_text('model = "inherit"\\n\\n[agents]\\n', encoding="utf-8")
+        path.write_text('model = "inherit"\n\n[agents]\n', encoding="utf-8")
         result = installer.write_codex_config(path, force=False, dry_run=False)
         content = path.read_text(encoding="utf-8")
         self.assertEqual(result, "added concurrency setting")
         self.assertIn('model = "inherit"', content)
-        self.assertIn("[agents]\\nmax_concurrent_threads_per_session = 8", content)
+        self.assertIn("[agents]\nmax_concurrent_threads_per_session = 8", content)
 
     def test_codex_config_preserves_existing_concurrency_value(self):
         path = self.repo / ".codex" / "config.toml"
         path.parent.mkdir(parents=True)
-        path.write_text("[agents]\\nmax_concurrent_threads_per_session = 4\\n", encoding="utf-8")
+        path.write_text("[agents]\nmax_concurrent_threads_per_session = 4\n", encoding="utf-8")
         result = installer.write_codex_config(path, force=True, dry_run=False)
         self.assertEqual(result, "existing concurrency setting preserved")
         self.assertIn("max_concurrent_threads_per_session = 4", path.read_text(encoding="utf-8"))
