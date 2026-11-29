@@ -15,3 +15,18 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+
+# Local autonomous runtime state and generated artifacts
+.ls360-workspace/
+.ls360-output/
+.venv/
+venv/
+*.egg-info/
+
+# Native host packs are generated from canonical agents/ and skills/ sources.
+# Keep local installation outputs out of source commits.
+.agents/agents/*.md
+.agents/skills/*/
+.claude/agents/*.md
+.claude/skills/*/
+.codex/agents/*.toml

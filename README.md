@@ -39,7 +39,8 @@ LinkedIn is more than a profile and a feed. It is a professional identity, a job
 | Orchestrator | **1** |
 | Reusable templates | **32** |
 | Example prompts | **18** |
-| Runtime dependency | **None** |
+| Local runtime | **Python 3.10+ (optional)** |
+| MCP host integration | **Python 3.11+ (optional)** |
 | Required model provider | **None** |
 
 Counts are derived from repository contents. They describe the library, not adoption, benchmark performance or employment outcomes.
@@ -63,7 +64,7 @@ Counts are derived from repository contents. They describe the library, not adop
 
 ## Meet the multi-agent team
 
-The orchestrator selects the smallest useful workflow, hands bounded context to specialists and routes public-facing or sensitive work through quality and privacy review.
+The orchestrator runs all 16 domain specialists as independent agents by default, then performs separate privacy/fairness and quality reviews. Focused mode is an explicit lower-usage option.
 
 ```mermaid
 flowchart TD
@@ -97,7 +98,7 @@ flowchart TD
 
 The 18 specialist role prompts cover profile optimization, job search, outreach, interviews, recruiting, content, career transition, research, quality, privacy/fairness, sales, company pages, ads, creator/community, candidate experience, recruiter operations and hiring-process design. See the [agent directory](agents/) and [handoff protocol](docs/agent-protocol.md).
 
-**Architecture honesty:** these are portable Markdown role specifications, not a bundled multi-agent runtime. Hosts with delegation can run specialists separately; a single-model host can follow the same handoffs sequentially. Persistent memory, tools, parallel execution and automatic discovery depend on the host.
+**Execution model:** the 18 Markdown role files are executable specialists, not just prompt examples. By default, the standalone runtime invokes all 16 domain roles as separate model calls, runs independent tasks concurrently, then executes privacy/fairness and quality reviewers in sequence before synthesis. Native host packs provide the same 18-role workflow inside supported signed-in AI hosts. The project calls only the user's own model account or local model; see [Autonomous Runtime](runtime/README.md).
 
 ## Built for every professional path
 
@@ -144,6 +145,40 @@ Check facts, assumptions and sources. You decide whether to update a profile, se
 
 See [`INSTALL.md`](INSTALL.md) and [`adapters/`](adapters/README.md) for host guidance.
 
+## Run the autonomous multi-agent runtime
+
+For full orchestration, install the optional local runtime from the repository root. It runs on your machine and uses a model endpoint you configure.
+
+<pre><code>python -m venv .venv
+# Activate the environment, then:
+python -m pip install -e ./runtime
+cp runtime/.env.example .env
+ls360 doctor
+ls360 run --goal "Build a job-search plan using my redacted resume in .ls360-workspace/"
+</code></pre>
+
+Choose local Ollama for local inference without a model API charge, or configure your own hosted API key and pay the provider directly. The project does not proxy inference through maintainer-owned credits. Consumer chat subscriptions are not automatically API access. Optional MCP support exposes discovery and autonomous-run tools to compatible AI hosts. See [runtime setup, costs and limitations](runtime/README.md).
+
+All 18 specialist roles execute independently by default: 16 domain agents, then privacy/fairness review, then quality review. This uses substantially more of the user's model allowance than a single response. Add `--focused-agents` to the local CLI, or explicitly request focused mode in a native host, only when you prefer fewer agents. Autonomous execution produces drafts, research and plans, not unauthorized LinkedIn account actions.
+
+## Use your own AI subscription with native agents
+
+The native installer deploys the canonical **18 specialist agents and all 141 skills** into Codex CLI, Claude Code and Google Antigravity CLI. A separate [ChatGPT Work adapter](adapters/chatgpt-work.md) uses Work's built-in subagents. In each supported host, the coordinator invokes all 16 domain specialists independently, then the two reviewers; the host runs them under the user's signed-in account and enforces its own usage limits.
+
+From the repository root:
+
+<pre><code>python scripts/install_native_agents.py --all
+</code></pre>
+
+Then start the AI tool and use the LinkedIn Skills 360 coordinator. The native installer preserves existing files by default. Use `--force` only when intentionally replacing generated files.
+
+- **Codex CLI:** 18 agents in `.codex/agents/`; 141 skills plus the coordinator skill in `.agents/skills/`; native parallelism set to 8 concurrent threads unless the user already configured a different value.
+- **Claude Code:** 18 subagents in `.claude/agents/`; 141 skills plus `/linkedin-skills-360` in `.claude/skills/`.
+- **Google Antigravity CLI:** 18 subagents plus the primary coordinator in `.agents/agents/`; 141 skills plus the coordinator skill in `.agents/skills/`.
+
+No maintainer API key or hosted inference service is used. The user's own subscription quotas and usage limits apply; an 18-agent run uses materially more allowance than a single-model response. Ordinary chat interfaces without native delegation cannot execute independent agents just by receiving a repository URL. The standalone runtime supports local Ollama or user-owned API endpoints; it does not convert consumer subscriptions into API access.
+
+See [native host installation and subscription billing notes](docs/native-hosts.md), [ChatGPT Work setup](adapters/chatgpt-work.md), and the [18-agent native execution smoke test](docs/native-host-smoke-test.md). A passing CI run validates code and generated host files; only a real signed-in host run verifies live delegation.
 ## Quality, privacy and trust
 
 - **Evidence before adjectives:** never invent achievements, numbers, credentials, employment history or candidate qualifications.

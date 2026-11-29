@@ -1,6 +1,6 @@
 # Agent hand-off protocol
 
-This document defines a portable coordination convention for the 18 specialist prompts and the orchestrator. It can be followed by a single LLM or adapted by an agent host that supports delegation. It is not a wire protocol, API, message broker or runtime.
+This document defines the coordination contract used by the optional local autonomous runtime. The runtime implements planning, dependency validation, bounded specialist execution, concurrent task scheduling, reviews and final synthesis. The YAML handoff/result shapes remain portable conventions; they are not a network wire protocol or hosted agent service.
 
 ## Responsibilities
 
@@ -56,7 +56,7 @@ specialist_result:
 5. Never merge conflicting claims silently. Identify the conflict and use a primary source or ask the user.
 6. Do not send sensitive candidate, employee, client or personal information to more specialists than required.
 7. When the host lacks delegation, execute the same steps sequentially in one context and state that no separate agents were run.
-8. Require final review for public-facing, sensitive, high-impact or employment-related outputs.
+8. Run Privacy & Fairness Reviewer after all selected domain specialists, then Quality Reviewer after privacy review, on every default full-team run and every focused run.
 
 ## Untrusted content
 

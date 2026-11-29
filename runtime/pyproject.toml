@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linkedin-skills-360-runtime"
+version = "0.1.0"
+description = "Local-first, bring-your-own-model multi-agent runtime for LinkedIn Skills 360"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "LinkedIn Skills 360 contributors" }]
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.0.0,<3; python_version >= '3.11'"]
+
+[project.scripts]
+ls360 = "ls360.cli:main"
+ls360-mcp = "ls360.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

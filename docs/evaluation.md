@@ -27,6 +27,12 @@ Python 3.10+ and the standard library are sufficient. No model SDK, LinkedIn cre
 
 These are acceptance prompts, not a scientific benchmark or an evaluation of a specific model. They help maintain coverage when a skill changes.
 
+## Runtime and native-host regression tests
+
+GitHub Actions also installs the local runtime, runs offline runtime tests, checks the CLI entry point, installs the optional MCP SDK v2, and smoke-tests MCP server construction and tool registration. Those tests cover provider request/response adapters with mocked HTTP responses, model-call budgets, read-only workspace boundaries, parallel dependency scheduling, specialist failures, dependent-task blocking, final-review fallbacks, native agent-pack generation, TOML/YAML/Markdown output, and preservation of existing user-managed files.
+
+The native agent-pack tests verify generated files and canonical skill copies, not that a real provider account launched each subagent. Use [the native-host smoke test](native-host-smoke-test.md) inside a signed-in Codex CLI, Claude Code, Antigravity CLI or eligible ChatGPT Work session to verify actual account-level agent discovery and execution. Record the host, model, account-plan type, date and number of distinct specialist invocations. Do not claim the integration passed until all 18 specialist roles actually returned from separate native subagent contexts.
+
 ## Recommended model evaluation protocol
 
 For a future measured evaluation, record:
