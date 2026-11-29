@@ -96,7 +96,12 @@ class NativeInstallerTests(unittest.TestCase):
         self.assertEqual(len(list(target.glob("*.md"))), 18)
         skill = self.repo / ".claude" / "skills" / "linkedin-skills-360" / "SKILL.md"
         self.assertTrue(skill.is_file())
-        self.assertIn("allowed-tools: Agent", skill.read_text(encoding="utf-8"))
+        skill_text = skill.read_text(encoding="utf-8")
+        self.assertIn("allowed-tools: Agent", skill_text)
+        self.assertIn("invoke all 18 specialists independently on every run", skill_text)
+        self.assertIn("Delegate all 16 domain roles as separate native subagent sessions", skill_text)
+        self.assertIn("always invoke privacy-and-fairness-reviewer", skill_text)
+        self.assertIn("Then invoke quality-reviewer", skill_text)
         native_skills = self.repo / ".claude" / "skills"
         self.assertEqual(len(list(native_skills.glob("*/SKILL.md"))), 142)
         self.assertTrue((native_skills / "skill-000" / "SKILL.md").is_file())
@@ -127,7 +132,11 @@ class NativeInstallerTests(unittest.TestCase):
         self.assertTrue((native_skills / "skill-000" / "SKILL.md").is_file())
         skill = native_skills / "linkedin-skills-360" / "SKILL.md"
         self.assertTrue(skill.is_file())
-        self.assertIn("quality-reviewer", skill.read_text(encoding="utf-8"))
+        skill_text = skill.read_text(encoding="utf-8")
+        self.assertIn("invoke all 18 specialists independently on every run", skill_text)
+        self.assertIn("Delegate all 16 domain roles as separate native subagent sessions", skill_text)
+        self.assertIn("always invoke privacy-and-fairness-reviewer", skill_text)
+        self.assertIn("Then invoke quality-reviewer", skill_text)
 
     def test_preexisting_user_agent_is_preserved_without_force(self):
         path = self.repo / ".codex" / "agents" / "job-hunter.toml"
