@@ -169,11 +169,11 @@ def write_file(path: Path, content: str, force: bool, dry_run: bool) -> str:
 
 
 def write_codex_config(path: Path, force: bool, dry_run: bool) -> str:
-    """Enable native parallel subagents without overwriting an existing user setting."""
+    """Enable native subagents by default while preserving explicit user choices."""
     if not path.exists():
         return write_file(
             path,
-            "[agents]\nmax_concurrent_threads_per_session = 8\n",
+            "[agents]\nenabled = true\nmax_concurrent_threads_per_session = 8\n",
             force,
             dry_run,
         )
@@ -181,28 +181,54 @@ def write_codex_config(path: Path, force: bool, dry_run: bool) -> str:
     existing = path.read_text(encoding="utf-8")
     lines = existing.splitlines()
     section = next(
-        (i for i, line in enumerate(lines) if re.match(r"^\s*\[agents\]\s*(?:#.*)?$", line)),
+        (i for i, line in enumerate(lines) if re.match(r"^\\s*\\[agents\\]\\s*(?:#.*)?$", line)),
         None,
     )
     if section is None:
-        lines.extend(["", "[agents]", "max_concurrent_threads_per_session = 8"])
-    else:
-        next_section = next(
-            (i for i in range(section + 1, len(lines)) if re.match(r"^\s*\[.+\]\s*(?:#.*)?$", lines[i])),
-            len(lines),
-        )
-        if any(
-            re.match(r"^\s*max_concurrent_threads_per_session\s*=", line)
-            for line in lines[section + 1:next_section]
-        ):
-            return "existing concurrency setting preserved"
-        lines.insert(section + 1, "max_concurrent_threads_per_session = 8")
+        lines.extend(["", "[agents]", "enabled = true", "max_concurrent_threads_per_session = 8"])
+        updated = "\\n".join(lines) + "\\n"
+        if not dry_run:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(updated, encoding="utf-8")
+        return "would add enabled subagent configuration" if dry_run else "added enabled subagent configuration"
 
-    updated = "\n".join(lines) + ("\n" if existing.endswith("\n") or not existing else "\n")
-    if not dry_run:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(updated, encoding="utf-8")
-    return "would merge concurrency setting" if dry_run else "added concurrency setting"
+    next_section = next(
+        (i for i in range(section + 1, len(lines)) if re.match(r"^\\s*\\[.+\\]\\s*(?:#.*)?$", lines[i])),
+        len(lines),
+    )
+    section_lines = lines[section + 1:next_section]
+    enabled_line = next(
+        (line for line in section_lines if re.match(r"^\\s*enabled\\s*=", line)),
+        None,
+    )
+    explicitly_disabled = bool(
+        enabled_line and re.match(r"^\\s*enabled\\s*=\\s*false\\b", enabled_line, re.I)
+    )
+    changed = False
+    if enabled_line is None:
+        lines.insert(section + 1, "enabled = true")
+        next_section += 1
+        changed = True
+
+    concurrency_line = next(
+        (line for line in lines[section + 1:next_section] if re.match(r"^\\s*max_concurrent_threads_per_session\\s*=", line)),
+        None,
+    )
+    if concurrency_line is None:
+        insert_at = section + 1 + (1 if enabled_line is None else 0)
+        lines.insert(insert_at, "max_concurrent_threads_per_session = 8")
+        changed = True
+
+    if changed:
+        updated = "\\n".join(lines) + "\\n"
+        if not dry_run:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(updated, encoding="utf-8")
+    if explicitly_disabled:
+        return "warning: agents.enabled=false preserved; set it to true to enable native multi-agent execution"
+    if changed:
+        return "would merge native subagent settings" if dry_run else "merged native subagent settings"
+    return "existing native subagent settings preserved"
 
 
 def install_skill_pack(
