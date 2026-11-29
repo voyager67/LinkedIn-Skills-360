@@ -26,7 +26,7 @@ venv/
 # Native host packs are generated from canonical agents/ and skills/ sources.
 # Keep local installation outputs out of source commits.
 .agents/agents/*.md
-.agents/skills/linkedin-skills-360/
+.agents/skills/*/
 .claude/agents/*.md
-.claude/skills/linkedin-skills-360/
+.claude/skills/*/
 .codex/agents/*.toml
