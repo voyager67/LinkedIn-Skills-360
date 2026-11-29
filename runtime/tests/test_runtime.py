@@ -11,6 +11,7 @@ from ls360.config import Settings
 from ls360.orchestrator import AgentTask, AutonomousOrchestrator, BudgetedClient, ModelCallBudgetExceeded
 from ls360.providers import ModelClient
 from ls360.registry import Registry
+from ls360.search import BraveSearch
 from ls360.tools import ToolBox, ToolError
 
 
@@ -420,6 +421,38 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(payload["stream"])
         self.assertEqual(payload["model"], "llama-local")
         self.assertIsNone(request.get_header("Authorization"))
+
+    def test_brave_llm_context_search_uses_user_key_and_parses_grounding(self):
+        payload = {
+            "grounding": {
+                "generic": [{
+                    "url": "https://example.com/research",
+                    "title": "Example Research",
+                    "snippets": ["Relevant research excerpt."],
+                }]
+            },
+            "sources": {
+                "https://example.com/research": {
+                    "title": "Example Research",
+                    "age": ["Monday", "2026-11-29", "today", "2026-11-29T10:00:00Z"],
+                }
+            },
+        }
+        search = BraveSearch("user-owned-brave-key", timeout=5)
+        with patch("urllib.request.urlopen", return_value=FakeResponse(payload)) as mocked:
+            result = search.search("machine learning internships", country="in")
+        request = mocked.call_args.args[0]
+        self.assertEqual(request.full_url.split("?", 1)[0], BraveSearch.ENDPOINT)
+        self.assertEqual(request.get_header("X-subscription-token"), "user-owned-brave-key")
+        self.assertIn("Example Research", result)
+        self.assertIn("2026-11-29", result)
+        self.assertIn("https://example.com/research", result)
+        self.assertIn("Relevant research excerpt.", result)
+
+    def test_brave_search_without_key_fails_closed(self):
+        from ls360.search import SearchError
+        with self.assertRaises(SearchError):
+            BraveSearch(None).search("test query")
 
     def test_gemini_provider_uses_user_key_and_model_endpoint(self):
         settings = Settings("gemini", "gemini-test", "gemini-user-key", "https://generativelanguage.googleapis.com/v1beta", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
