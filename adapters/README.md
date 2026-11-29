@@ -2,14 +2,13 @@
 
 The core is provider-neutral: a `SKILL.md` is Markdown instructions plus YAML metadata. Any model that can interpret these instructions can use a skill when the file is in its context. Automatic skill discovery, persistent loading, filesystem access, tools and multi-agent delegation are host-specific capabilities—not guarantees of the skill format.
 
-| Host / model environment | Practical use | Caveat |
+| Host / model environment | Native independent agents | Account/billing route |
 |---|---|---|
-| Claude / Claude Code | Copy selected skill folders into a supported skills directory, or attach/paste a skill for a single task. | Check current host conventions and directory rules. |
-| OpenAI Codex | Add selected folders to a currently supported skills location or include the `SKILL.md` in context. | Verify the installed Codex version's discovery behaviour. |
-| ChatGPT | Paste or attach a skill in a conversation, or use a supported project/custom-instruction surface. | Do not assume a public GitHub URL is automatically installed or persistently loaded. |
-| Google Gemini | Paste/attach the skill or use a supported instruction surface. | Host features and file handling vary by product and account. |
-| Open-weight / local LLMs | Provide the skill as context through the local UI or runtime. | Quality depends on the model, context window, inference parameters and system prompt. |
-| Other agent hosts | Adapt the Markdown folder to the host's documented discovery and delegation rules. | Do not alter the skill's safety boundaries to fit a tool integration. |
+| Codex CLI | 18 project-scoped custom agents plus coordinator | Sign in with ChatGPT account; plan usage limits apply |
+| Claude Code | 18 custom subagents plus /linkedin-skills-360 skill | Sign in with Claude Pro, Max or Ultra; shared plan limits apply |
+| Google Antigravity CLI | 18 workspace subagents plus primary coordinator | Sign in with personal Google account; quotas depend on Free/Pro/Ultra plan |
+| Other AI chat apps | Prompt/skill use only unless the host supports native subagents | Use that host's own supported tools or the standalone runtime |
+| Local/open-weight LLM | Native agents if run inside a compatible host; otherwise local runtime | User's hardware; no model API call fee for local inference |
 
 ## Portable single-skill method
 
