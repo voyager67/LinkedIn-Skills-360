@@ -49,7 +49,7 @@ def safety_contract(slug: str) -> str:
 
 def antigravity_agent(slug: str, description: str, body: str, primary: bool = False) -> str:
     # Tool names below are documented Antigravity tool identifiers.
-    return (
+    frontmatter = (
         "---\n"
         f"name: {json.dumps(slug)}\n"
         f"description: {json.dumps(description)}\n"
@@ -59,8 +59,9 @@ def antigravity_agent(slug: str, description: str, body: str, primary: bool = Fa
         "model: inherit\n"
         "commandExecutionPolicy: sandbox\n"
         "---\n\n"
-        + body.rstrip()
-        + (
+    )
+    if primary:
+        tail = (
             "\n\n## Coordinator responsibilities\n\n"
             "You are the LinkedIn Skills 360 primary coordinator. Read agents/orchestrator.md before planning. "
             "Use Antigravity native subagent invocation to delegate genuinely independent work to the installed "
@@ -70,8 +71,9 @@ def antigravity_agent(slug: str, description: str, body: str, primary: bool = Fa
             "full-team audit, invoke all 18 specialist roles independently. For ordinary tasks, use the smallest "
             "sufficient team. Never claim a subagent ran unless it was invoked.\n"
         )
-        if primary else "\n\n" + safety_contract(slug) + "\n"
-    )
+    else:
+        tail = "\n\n" + safety_contract(slug) + "\n"
+    return frontmatter + body.rstrip() + tail
 
 
 def claude_agent(slug: str, description: str, body: str) -> str:
