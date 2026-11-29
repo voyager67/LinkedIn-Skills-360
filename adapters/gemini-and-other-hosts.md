@@ -11,12 +11,14 @@ For local or open-weight models, keep inputs short enough for the context window
 
 For Google AI Pro/Ultra subscription-backed subagents, use Google Antigravity CLI rather than assuming consumer Gemini CLI subscription auth remains available. Google announced that consumer Google AI Pro/Ultra requests to Gemini CLI stopped on June 18, 2026. Antigravity supports personal Google account sign-in, custom workspace subagents and concurrent native delegation.
 
-Install and launch:
+Install the CLI with the official [Antigravity getting-started guide](https://antigravity.google/docs/getting-started). On macOS/Linux use `curl -fsSL https://antigravity.google/cli/install.sh | bash`; on Windows PowerShell use `irm https://antigravity.google/cli/install.ps1 | iex`. Verify with `agy --version`.
+
+Then install and launch:
 
 <pre><code>python scripts/install_native_agents.py --antigravity
-antigravity
+agy
 </code></pre>
 
 Use /agents and select linkedin-skills-360-orchestrator. Its 18 native subagents are discovered from .agents/agents/. Paid Google AI Pro subscribers receive higher Antigravity quotas and access to additional models within their shared Gemini quota; trial entitlements may differ. Verify that the Google account actually shows the paid Pro entitlement.
 
-Official details: [Antigravity plans](https://antigravity.google/docs/plans/), [custom subagents](https://antigravity.google/docs/subagents?tab=cli), and [Google's Gemini CLI transition announcement](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/).
+Official details: [Antigravity plans](https://antigravity.google/docs/plans/), [CLI installation](https://antigravity.google/docs/getting-started), [custom subagents](https://antigravity.google/docs/subagents?tab=cli), and [Google's Gemini CLI transition announcement](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/).
