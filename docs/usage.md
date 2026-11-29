@@ -16,6 +16,14 @@ Use the [coverage map](coverage-map.md) for routes by audience and LinkedIn surf
 
 Give `agents/orchestrator.md` the user's goal, relevant evidence, constraints and desired output. The orchestrator routes to the smallest useful set of agents and skills. If the AI host cannot delegate, the steps are followed sequentially, not as a fictitious parallel run.
 
+## Choose an execution route
+
+- **Existing AI subscription with independent agents:** from the repository root, run `python scripts/install_native_agents.py --codex`, `--claude`, or `--antigravity`. Then open the checkout in the matching native CLI and use the generated `linkedin-skills-360-orchestrator`. This installs 18 separate specialist definitions and a coordinator. The provider's own account limits apply; agent calls use more quota than a single response.
+- **Local model or personal API endpoint:** install the optional [local runtime](../runtime/README.md), configure `.env` with Ollama or a provider endpoint you own, then run `ls360 run --goal "..."`.
+- **Ordinary chat UI without native subagents or a tool runtime:** attach the orchestrator plus selected specialist/skill files and run the workflow sequentially. A repository URL alone does not install agents.
+
+Request a full-team audit explicitly to run all 18 specialists. The default orchestration selects only the smallest useful team to avoid needless quota use.
+
 ## Research tasks
 
 When browsing is available and current information matters:
