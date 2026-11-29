@@ -15,3 +15,10 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+
+# Local autonomous runtime state and generated artifacts
+.ls360-workspace/
+.ls360-output/
+.venv/
+venv/
+*.egg-info/
