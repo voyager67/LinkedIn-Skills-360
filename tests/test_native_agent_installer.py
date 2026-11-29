@@ -116,6 +116,15 @@ class NativeInstallerTests(unittest.TestCase):
         self.assertEqual(path.read_text(encoding="utf-8"), "custom user content")
         self.assertIn("preserved", dict(results)[str(path.relative_to(self.repo))])
 
+    def test_existing_native_skill_is_preserved_without_force(self):
+        path = self.repo / ".agents" / "skills" / "skill-000" / "SKILL.md"
+        path.parent.mkdir(parents=True)
+        path.write_text("user-maintained skill content", encoding="utf-8")
+        results = installer.install(self.repo, "antigravity", force=False)
+        self.assertEqual(path.read_text(encoding="utf-8"), "user-maintained skill content")
+        self.assertIn("preserved", dict(results)[str(path.relative_to(self.repo))])
+        self.assertTrue((self.repo / ".agents" / "skills" / "skill-001" / "SKILL.md").is_file())
+
     def test_codex_config_merges_agents_section_without_clobbering_settings(self):
         path = self.repo / ".codex" / "config.toml"
         path.parent.mkdir(parents=True)
