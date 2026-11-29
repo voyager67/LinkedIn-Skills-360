@@ -62,7 +62,7 @@ class NativeInstallerTests(unittest.TestCase):
         self.assertIn("  - invoke_subagent", primary)
         self.assertIn("  - search_web", primary)
         self.assertIn("Available specialist agents", primary)
-        self.assertIn("Plan all 16 domain roles", primary)
+        self.assertIn("Plan all 16 domain assignments", primary)
         self.assertIn("invoke privacy-and-fairness-reviewer", primary)
         self.assertIn("invoke quality-reviewer", primary)
         self.assertIn("\n## Available specialist agents\n", primary)
