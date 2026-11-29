@@ -199,6 +199,46 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             runtime._plan("career objective", all_agents=False)
 
+    def test_full_team_reviewer_failure_falls_back_after_domain_tasks(self):
+        first_agent = next(
+            slug for slug in self.registry.agents
+            if slug not in {"quality-reviewer", "privacy-and-fairness-reviewer"}
+        )
+        plan = json.dumps({
+            "summary": "complete team with one failed specialist",
+            "tasks": [{
+                "id": "seed",
+                "agent": first_agent,
+                "objective": "Start full-team review",
+                "skills": [],
+                "depends_on": [],
+            }],
+        })
+        client = FakeClient([plan])
+        runtime = AutonomousOrchestrator(self.registry, client, self.settings)
+
+        def fake_agent(task, goal, dependencies):
+            if task.agent not in {"quality-reviewer", "privacy-and-fairness-reviewer"} and task.agent == first_agent:
+                raise RuntimeError("simulated domain-agent failure")
+            return f"result:{task.agent}"
+
+        with patch.object(runtime, "_run_agent", side_effect=fake_agent):
+            result = runtime.run("Run all specialists despite one failure", all_agents=True)
+
+        self.assertEqual(result["specialists_planned"], 18)
+        self.assertEqual(result["specialists_executed"], 16)
+        self.assertEqual(result["specialists_skipped"], 2)
+        self.assertEqual(len(result["agent_failures"]), 1)
+        self.assertCountEqual(
+            {item["agent"] for item in result["agent_skips"]},
+            {"privacy-and-fairness-reviewer", "quality-reviewer"},
+        )
+        self.assertIn("simulated domain-agent failure", result["agent_failures"][0]["error"])
+        self.assertTrue(result["quality_review"])
+        self.assertTrue(result["privacy_review"])
+        self.assertTrue(result["final"])
+        self.assertEqual(result["model_calls"], 4)  # planner + fallback reviews + synthesis
+
     def test_ordinary_plan_keeps_reviewers_as_post_task_stages(self):
         plan = json.dumps({"summary": "ordinary plan", "tasks": [
             {"id": "job", "agent": "job-hunter", "objective": "Find relevant roles", "skills": [], "depends_on": []},
