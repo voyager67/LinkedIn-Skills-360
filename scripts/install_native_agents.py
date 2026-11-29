@@ -165,6 +165,28 @@ def write_file(path: Path, content: str, force: bool, dry_run: bool) -> str:
     return "would write" if dry_run else "installed"
 
 
+def write_codex_config(path: Path, force: bool, dry_run: bool) -> str:
+    """Enable native parallel subagents without overwriting an existing user setting."""
+    default = "[agents]\\nmax_concurrent_threads_per_session = 8\\n"
+    if not path.exists():
+        return write_file(path, default, force, dry_run)
+
+    existing = path.read_text(encoding="utf-8")
+    if re.search(r"^\\s*max_concurrent_threads_per_session\\s*=", existing, re.M):
+        return "existing concurrency setting preserved"
+    section = re.search(r"^\\[agents\\]\\s*$", existing, re.M)
+    if section:
+        insert_at = section.end()
+        updated = existing[:insert_at] + "\\nmax_concurrent_threads_per_session = 8" + existing[insert_at:]
+    else:
+        separator = "" if not existing or existing.endswith("\\n") else "\\n"
+        updated = existing + separator + "\\n[agents]\\nmax_concurrent_threads_per_session = 8\\n"
+    if not dry_run:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(updated, encoding="utf-8")
+    return "would merge concurrency setting" if dry_run else "added concurrency setting"
+
+
 def install(repo: Path, host: str, force: bool = False, dry_run: bool = False) -> list[tuple[str, str]]:
     agents, orchestrator = load_agents(repo)
     result: list[tuple[str, str]] = []
@@ -198,7 +220,7 @@ def install(repo: Path, host: str, force: bool = False, dry_run: bool = False) -
         result.append((str(path.relative_to(repo)), write_file(path, codex_agent("linkedin-skills-360-orchestrator", description, orchestrator, primary=True, agents=agents), force, dry_run)))
         config_path = repo / ".codex" / "config.toml"
         config_content = "[agents]\\nmax_concurrent_threads_per_session = 8\\n"
-        result.append((str(config_path.relative_to(repo)), write_file(config_path, config_content, force, dry_run)))
+        result.append((str(config_path.relative_to(repo)), write_codex_config(config_path, force, dry_run)))
         skill_path = repo / ".agents" / "skills" / "linkedin-skills-360" / "SKILL.md"
         result.append((str(skill_path.relative_to(repo)), write_file(skill_path, native_orchestrator_skill(agents), force, dry_run)))
     else:
