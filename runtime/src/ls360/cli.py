@@ -59,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
                 settings = replace(settings, workspace=Path(args.workspace).expanduser().resolve())
             settings.output_dir.mkdir(parents=True, exist_ok=True)
             runtime = AutonomousOrchestrator(registry, ModelClient(settings), settings)
-            result = runtime.run(args.goal, all_agents=not args.focused_agents)
+            result = runtime.run(args.goal, all_agents=(args.all_agents or not args.focused_agents))
             final = result["final"]
             stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
             out_path = Path(args.output).expanduser().resolve() if args.output else settings.output_dir / f"ls360-{stamp}.md"
