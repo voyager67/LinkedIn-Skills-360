@@ -492,6 +492,34 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(SearchError):
             BraveSearch(None).search("test query")
 
+    def test_openai_provider_uses_user_key_and_chat_completions(self):
+        settings = Settings("openai", "gpt-test-model", "openai-user-key", "https://api.openai.com/v1", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
+        with patch("urllib.request.urlopen", return_value=FakeResponse({"choices": [{"message": {"content": "hello from openai"}}]})) as mocked:
+            result = ModelClient(settings).generate("system", "user")
+        request = mocked.call_args.args[0]
+        self.assertEqual(result, "hello from openai")
+        self.assertEqual(request.full_url, "https://api.openai.com/v1/chat/completions")
+        self.assertEqual(request.get_header("Authorization"), "Bearer openai-user-key")
+
+    def test_anthropic_provider_uses_messages_api_and_user_key(self):
+        settings = Settings("anthropic", "claude-test-model", "anthropic-user-key", "https://api.anthropic.com", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
+        with patch("urllib.request.urlopen", return_value=FakeResponse({"content": [{"type": "text", "text": "hello"}, {"type": "text", "text": "from anthropic"}]})) as mocked:
+            result = ModelClient(settings).generate("system", "user")
+        request = mocked.call_args.args[0]
+        self.assertEqual(result, "hello\\nfrom anthropic")
+        self.assertEqual(request.full_url, "https://api.anthropic.com/v1/messages")
+        self.assertEqual(request.get_header("X-api-key"), "anthropic-user-key")
+        self.assertEqual(request.get_header("Anthropic-version"), "2023-06-01")
+
+    def test_ollama_provider_uses_local_chat_without_api_key(self):
+        settings = Settings("ollama", "llama-local-test", None, "http://127.0.0.1:11434", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
+        with patch("urllib.request.urlopen", return_value=FakeResponse({"message": {"content": "hello from local ollama"}})) as mocked:
+            result = ModelClient(settings).generate("system", "user")
+        request = mocked.call_args.args[0]
+        self.assertEqual(result, "hello from local ollama")
+        self.assertEqual(request.full_url, "http://127.0.0.1:11434/api/chat")
+        self.assertIsNone(request.get_header("Authorization"))
+
     def test_gemini_provider_uses_user_key_and_model_endpoint(self):
         settings = Settings("gemini", "gemini-test", "gemini-user-key", "https://generativelanguage.googleapis.com/v1beta", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
         with patch("urllib.request.urlopen", return_value=FakeResponse({"candidates": [{"content": {"parts": [{"text": "hello"}]}}]})) as mocked:
