@@ -152,7 +152,7 @@ The default coordinator delegates all 16 domain specialists independently, then 
 ## What is and is not included in the user's subscription?
 
 - The project does not consume maintainer-owned API credits, hold provider API keys, or run a hosted inference proxy.
-- Native Codex, Claude Code and Antigravity agent calls use the user's signed-in account and consume that platform's included usage allowance.
+- Native Codex, Claude Code and Antigravity agent calls, plus ChatGPT Work subagents, use the user's signed-in account and consume that platform's included usage allowance.
 - Usage is not unlimited. A large run with 18 specialists, reviewers and synthesis can exhaust a plan's allowance sooner than one ordinary chat response.
 - If a user configures a separate API key, calls may be billed separately by that provider.
 - Local Ollama uses the user's hardware and does not incur a model API request charge.
