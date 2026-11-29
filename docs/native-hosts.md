@@ -1,9 +1,10 @@
 # Native subscription-backed multi-agent hosts
 
-LinkedIn Skills 360 supports two execution routes:
+LinkedIn Skills 360 supports three execution routes:
 
-1. **Native host agents:** install the 18 specialist roles into a coding-agent environment that already supports independent subagents and authenticates against the user's existing subscription.
-2. **Standalone runtime:** run the local Python runtime against Ollama, an OpenAI-compatible local server, or a hosted API endpoint paid for by the user.
+1. **Native CLI agent packs:** install the 18 specialist roles into Codex CLI, Claude Code or Google Antigravity CLI; each host authenticates with the user's own account.
+2. **ChatGPT Work adapter:** load the role prompts into eligible ChatGPT Work sessions and use Work's hosted native subagents.
+3. **Standalone runtime:** run the local Python runtime against Ollama, an OpenAI-compatible local server, or a hosted API endpoint paid for by the user.
 
 The native route is the best fit for people who want to use an existing AI subscription instead of configuring a separate API key. The platform still enforces its own usage allowance, model access and rate limits. Each independent specialist consumes some of that account's usage.
 
@@ -23,7 +24,17 @@ python scripts/install_native_agents.py --claude
 python scripts/install_native_agents.py --antigravity
 </code></pre>
 
-After installation, restart or reload the host so it discovers the new agents. Then run the [native multi-agent smoke test](native-host-smoke-test.md) to verify 18 distinct executions in the signed-in host.
+After installation, restart or reload the host so it discovers the new agents. By default, the coordinator delegates all 16 domain roles, then privacy and quality reviewers. Run the [native multi-agent smoke test](native-host-smoke-test.md) to verify 18 distinct executions in the signed-in host.
+
+## ChatGPT Work — hosted native subagents
+
+ChatGPT Work can run subagent workflows in its hosted environment for eligible accounts. This adapter does not install local custom-agent files; instead, provide the repository source to Work through an approved connected source or an attached ZIP, then follow [the ChatGPT Work setup guide](../adapters/chatgpt-work.md). Ask Work to use the 18 canonical role prompts and launch 16 domain specialists as separate native subagents, followed by privacy and quality review. If Work enforces a concurrency limit, it must use batches and still account for all 16 roles.
+
+Work uses the user's signed-in ChatGPT account and its applicable usage limits. Each subagent does model work and consumes additional account allowance. No separate API key or project-maintainer inference credits are used. Work availability depends on account eligibility, rollout and workspace settings.
+
+Official references:
+- [ChatGPT Work getting started](https://learn.chatgpt.com/docs/get-started-with-work)
+- [ChatGPT Work subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 
 ## Codex CLI — ChatGPT account
 
@@ -136,7 +147,7 @@ The generator creates workspace-scoped definitions under .agents/agents/ and all
 
 The 18 roles are installed as 18 separately addressable native agent definitions. The native platform launches a separate subagent context for each task the coordinator delegates. Independent tasks can run concurrently; tasks that depend on earlier results must wait for them. All agents use the parent host's permitted model/account unless the host and user explicitly configure otherwise.
 
-The coordinator normally selects the smallest useful team. This is deliberate: using all 18 on every small request would waste subscription allowance and produce redundant work. To test the whole specialist team, explicitly ask the coordinator to run a full-team audit and wait for all 18 results.
+The default coordinator delegates all 16 domain specialists independently, then runs Privacy & Fairness Reviewer and Quality Reviewer in sequence. Each domain role receives a distinct bounded task and must return a result or a reasoned not-applicable status. A 1–6-agent focused team is available only when the user explicitly asks for lower usage. Full-team runs consume materially more plan allowance.
 
 ## What is and is not included in the user's subscription?
 
@@ -149,7 +160,7 @@ The coordinator normally selects the smallest useful team. This is deliberate: u
 
 ## Compatibility boundary
 
-The generated packs target native subagent environments, not every generic AI chat interface. Pasting a repo URL into ordinary ChatGPT web chat, standard Gemini chat or another model UI does not install the 18 independent agents. When an AI host lacks native subagents, use the local runtime with a user-owned model endpoint or a local model, or run the selected prompt/skill files sequentially.
+The native packs and ChatGPT Work adapter target environments with actual subagent capabilities. Pasting a repository URL into an ordinary AI chat interface does not install or execute 18 independent agents. The standalone runtime works with local Ollama and user-configured API endpoints; it does not convert consumer chat subscriptions into API access. Plain chat interfaces without delegation can only run the prompts sequentially.
 
 ## Safety boundary
 
