@@ -25,6 +25,18 @@ Provide `agents/orchestrator.md` plus the relevant specialist file and skill. If
 See the host-specific notes: [Claude Code](claude-code.md), [Codex](codex.md), [ChatGPT](chatgpt.md), and [Gemini and other hosts](gemini-and-other-hosts.md).
 
 
+## Native subscription-backed multi-agent installation
+
+Run `python scripts/install_native_agents.py --all` from the repository root. The installer copies all 141 canonical `SKILL.md` workflows into the host's native skill-discovery folder and installs the 18 specialist agents plus the orchestrator.
+
+| Host | Specialist agents | Skills |
+|---|---|---|
+| Codex CLI | `.codex/agents/` | `.agents/skills/` |
+| Claude Code | `.claude/agents/` | `.claude/skills/` |
+| Antigravity CLI | `.agents/agents/` | `.agents/skills/` |
+
+Existing files are preserved by default. Use `--force` only when you intentionally want to replace existing generated files. See [native host installation and usage](../docs/native-hosts.md).
+
 ## Autonomous execution runtime
 
 For users who want actual orchestration rather than a single-chat prompt workflow, install the optional local runtime in the repository's Python environment. It loads the 18 specialist prompts and skill files, plans a task graph, executes specialists as separate model calls, runs independent tasks concurrently and performs review/synthesis.
