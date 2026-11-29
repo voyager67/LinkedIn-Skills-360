@@ -506,7 +506,7 @@ class RuntimeTests(unittest.TestCase):
         with patch("urllib.request.urlopen", return_value=FakeResponse({"content": [{"type": "text", "text": "hello"}, {"type": "text", "text": "from anthropic"}]})) as mocked:
             result = ModelClient(settings).generate("system", "user")
         request = mocked.call_args.args[0]
-        self.assertEqual(result, "hello\\nfrom anthropic")
+        self.assertEqual(result, "hello\nfrom anthropic")
         self.assertEqual(request.full_url, "https://api.anthropic.com/v1/messages")
         self.assertEqual(request.get_header("X-api-key"), "anthropic-user-key")
         self.assertEqual(request.get_header("Anthropic-version"), "2023-06-01")
