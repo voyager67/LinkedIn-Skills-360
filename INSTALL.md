@@ -38,7 +38,7 @@ To install all 18 independently addressable specialist roles, the coordinator, a
 <pre><code>python scripts/install_native_agents.py --all
 </code></pre>
 
-Then start the host and select/use its LinkedIn Skills 360 coordinator. The native host runs subagents under the user's signed-in model account and plan allowance; no maintainer API key is used. See [host-specific setup, plan limits and exact commands](docs/native-hosts.md).
+Then start the host and select/use its LinkedIn Skills 360 coordinator. The native host runs subagents under the user's signed-in model account and plan allowance; no maintainer API key is used. See [host-specific setup, plan limits and exact commands](docs/native-hosts.md). Verify the installed pack with the [native 18-agent smoke test](docs/native-host-smoke-test.md).
 
 ## Run the autonomous runtime
 
