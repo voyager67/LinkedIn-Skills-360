@@ -174,7 +174,8 @@ Then start the AI tool and use its LinkedIn Skills 360 orchestrator. For a compl
 
 - **Codex CLI:** project agents are installed under .codex/agents/.
 - **Claude Code:** specialist subagents are installed under .claude/agents/ and the /linkedin-skills-360 skill is installed under .claude/skills/.
-- **Google Antigravity CLI:** custom subagents and a selectable primary coordinator are installed under .agents/agents/.
+- **Google Antigravity CLI:** custom subagents and a selectable primary coordinator are installed under .agents/agents/; the shared orchestration skill is installed under .agents/skills/linkedin-skills-360/.
+- **Codex CLI:** custom agents are installed under .codex/agents/; the shared orchestration skill is installed under .agents/skills/linkedin-skills-360/.
 
 No maintainer API key or hosted inference service is used. The user's own subscription quotas and usage limits apply; independent agent calls use more of that allowance than a single-model response. Other AI chat interfaces need native subagent support to execute independent agents. The separate local runtime supports Ollama or user-owned API endpoints.
 
