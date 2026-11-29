@@ -60,6 +60,6 @@ Then run:
 ls360 run --goal "Create a job-search plan using my redacted resume in .ls360-workspace/"
 </code></pre>
 
-For all 18 specialists to execute independently, add the --all-agents flag. This uses more model calls. Hosted OpenAI, Anthropic or Gemini APIs require keys from the user's own developer account and charge the user's account. A consumer chat subscription is not automatically API access.
+The default run invokes all 18 roles independently. Add `--focused-agents` only when you explicitly prefer a smaller 1–6-agent domain team; this uses fewer model calls. Hosted OpenAI, Anthropic or Gemini APIs require keys from the user's own developer account and charge the user's account. A consumer chat subscription is not automatically API access; use the native subscription-backed host routes for Codex CLI, Claude Code, Antigravity CLI or eligible ChatGPT Work.
 
 See [runtime setup, supported endpoints, MCP integration and limitations](runtime/README.md). MCP host integration is optional and requires Python 3.11+ for the current MCP SDK v2.
