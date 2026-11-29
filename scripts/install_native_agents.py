@@ -181,28 +181,28 @@ def write_codex_config(path: Path, force: bool, dry_run: bool) -> str:
     existing = path.read_text(encoding="utf-8")
     lines = existing.splitlines()
     section = next(
-        (i for i, line in enumerate(lines) if re.match(r"^\\s*\\[agents\\]\\s*(?:#.*)?$", line)),
+        (i for i, line in enumerate(lines) if re.match(r"^\s*\[agents\]\s*(?:#.*)?$", line)),
         None,
     )
     if section is None:
         lines.extend(["", "[agents]", "enabled = true", "max_concurrent_threads_per_session = 8"])
-        updated = "\\n".join(lines) + "\\n"
+        updated = "\n".join(lines) + "\n"
         if not dry_run:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(updated, encoding="utf-8")
         return "would add enabled subagent configuration" if dry_run else "added enabled subagent configuration"
 
     next_section = next(
-        (i for i in range(section + 1, len(lines)) if re.match(r"^\\s*\\[.+\\]\\s*(?:#.*)?$", lines[i])),
+        (i for i in range(section + 1, len(lines)) if re.match(r"^\s*\[.+\]\s*(?:#.*)?$", lines[i])),
         len(lines),
     )
     section_lines = lines[section + 1:next_section]
     enabled_line = next(
-        (line for line in section_lines if re.match(r"^\\s*enabled\\s*=", line)),
+        (line for line in section_lines if re.match(r"^\s*enabled\s*=", line)),
         None,
     )
     explicitly_disabled = bool(
-        enabled_line and re.match(r"^\\s*enabled\\s*=\\s*false\\b", enabled_line, re.I)
+        enabled_line and re.match(r"^\s*enabled\s*=\s*false\b", enabled_line, re.I)
     )
     changed = False
     if enabled_line is None:
@@ -211,7 +211,7 @@ def write_codex_config(path: Path, force: bool, dry_run: bool) -> str:
         changed = True
 
     concurrency_line = next(
-        (line for line in lines[section + 1:next_section] if re.match(r"^\\s*max_concurrent_threads_per_session\\s*=", line)),
+        (line for line in lines[section + 1:next_section] if re.match(r"^\s*max_concurrent_threads_per_session\s*=", line)),
         None,
     )
     if concurrency_line is None:
@@ -220,7 +220,7 @@ def write_codex_config(path: Path, force: bool, dry_run: bool) -> str:
         changed = True
 
     if changed:
-        updated = "\\n".join(lines) + "\\n"
+        updated = "\n".join(lines) + "\n"
         if not dry_run:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(updated, encoding="utf-8")
