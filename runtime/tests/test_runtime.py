@@ -86,6 +86,10 @@ class RuntimeTests(unittest.TestCase):
             "run", "--focused-agents", "--goal", "Quick profile review"
         ])
         self.assertTrue(focused_run.focused_agents)
+        legacy_full_run = build_parser().parse_args([
+            "run", "--all-agents", "--goal", "Audit every specialist"
+        ])
+        self.assertTrue(legacy_full_run.all_agents)
 
     def test_registry_discovers_all_agents_and_skills(self):
         self.assertEqual(len(self.registry.agents), 18)
