@@ -126,19 +126,18 @@ def claude_agent(slug: str, description: str, body: str) -> str:
     )
 
 
-def codex_agent(slug: str, description: str, body: str, primary: bool = False) -> str:
-    instructions = body.rstrip() + "\n\n" + safety_contract(slug)
-    if primary:
-        instructions += (
-            "\n\n## Coordinator responsibilities\n\n"
-            "You are the LinkedIn Skills 360 primary coordinator. Read agents/orchestrator.md first. "
-            "Use Codex native multi-agent tools to spawn the installed custom specialist agents as separate "
-            "subagent threads. Run independent tasks concurrently, wait for completion, pass dependency outputs "
-            "to dependent tasks, and synthesize. Always use quality-reviewer before final synthesis and "
-            "privacy-and-fairness-reviewer for personal, recruiting, candidate or sensitive data. For an explicit "
-            "full-team audit, invoke all 18 specialist agents independently. For ordinary tasks, choose the smallest "
-            "sufficient team. Never claim an agent ran unless it was spawned."
-        )
+def codex_agent(
+    slug: str,
+    description: str,
+    body: str,
+    primary: bool = False,
+    agents: dict[str, tuple[str, str]] | None = None,
+) -> str:
+    instructions = body.rstrip()
+    if not primary:
+        instructions += "\n\n" + safety_contract(slug)
+    if primary and agents is not None:
+        instructions += "\n\n" + native_orchestrator_skill(agents)
     return (
         f"name = {json.dumps(slug, ensure_ascii=False)}\n"
         f"description = {json.dumps(description, ensure_ascii=False)}\n"
@@ -197,7 +196,7 @@ def install(repo: Path, host: str, force: bool = False, dry_run: bool = False) -
             result.append((str(path.relative_to(repo)), write_file(path, codex_agent(slug, description, body), force, dry_run)))
         path = target / "linkedin-skills-360-orchestrator.toml"
         description = "Primary LinkedIn Skills 360 coordinator that plans work and delegates to the 18 independent specialists."
-        result.append((str(path.relative_to(repo)), write_file(path, codex_agent("linkedin-skills-360-orchestrator", description, orchestrator, primary=True), force, dry_run)))
+        result.append((str(path.relative_to(repo)), write_file(path, codex_agent("linkedin-skills-360-orchestrator", description, orchestrator, primary=True, agents=agents), force, dry_run)))
         skill_path = repo / ".agents" / "skills" / "linkedin-skills-360" / "SKILL.md"
         result.append((str(skill_path.relative_to(repo)), write_file(skill_path, native_orchestrator_skill(agents), force, dry_run)))
     else:
