@@ -49,7 +49,7 @@ Specialist A Specialist B Specialist N
 - Planner: reads the orchestrator instructions and emits a JSON task graph with exact agent/skill identifiers and dependencies.
 - Execution engine: validates the graph, dispatches ready tasks concurrently up to the configured cap, and passes prerequisite outputs to dependent tasks.
 - Agent loop: each specialist receives its own role prompt, selected skill text, bounded context and a restricted tool set.
-- Tools: skill search/read and read-only workspace list/read/search. Optional Brave LLM Context search is available only with a user-owned key.
+- Tools: skill search/read, read-only project reference reads limited to docs/, templates/ and examples/, and read-only user-workspace list/read/search. Optional Brave LLM Context search is available only with a user-owned key.
 - Review: separate Quality Reviewer and Privacy & Fairness Reviewer calls inspect the aggregate result before synthesis.
 - Artifacts: reports and run manifests are written locally.
 - MCP interface: optional Model Context Protocol server exposes role/skill discovery plus a run_autonomous tool to compatible AI hosts. The MCP host is the LLM application; the MCP server exposes tools and does not itself provide a model.
@@ -91,6 +91,7 @@ The MCP Python SDK v2 requires Python 3.11+. The core CLI/runtime supports Pytho
 
 Autonomy is intentionally bounded to planning, specialist execution, configured read tools, optional research and report generation. It does not perform LinkedIn account actions, scrape member data, send outreach, publish content, submit applications or automate candidate selection. Write-capable integrations would require separate authorized APIs, explicit human approvals, scoped permissions, audit logs, and platform-policy review.
 
+- Repository reference reads are confined to docs/, templates/ and examples/; arbitrary source/config files and hidden/secret paths are not exposed.
 - Workspace paths are confined to the configured directory.
 - Common secret paths and hidden files are blocked.
 - Workspace tools are read-only.
