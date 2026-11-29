@@ -28,7 +28,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("skills", help="Show the number of discoverable skills")
     run = sub.add_parser("run", help="Autonomously plan, delegate, review and synthesize a workflow")
     run.add_argument("--goal", required=True, help="The outcome you want to accomplish")
-    run.add_argument("--all-agents", action="store_true", help="Run all 18 specialist roles independently (higher model usage)")
+    run.add_argument("--focused-agents", action="store_true", help="Use only the planner-selected task-relevant domain specialists (lower model usage); full 18-agent execution is the default")
+    run.add_argument("--all-agents", action="store_true", help=argparse.SUPPRESS)  # backward-compatible alias; all-agent execution is now the default
     run.add_argument("--workspace", help="Override the read-only user document workspace")
     run.add_argument("--output", help="Optional output Markdown path")
     return parser
@@ -58,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
                 settings = replace(settings, workspace=Path(args.workspace).expanduser().resolve())
             settings.output_dir.mkdir(parents=True, exist_ok=True)
             runtime = AutonomousOrchestrator(registry, ModelClient(settings), settings)
-            result = runtime.run(args.goal, all_agents=args.all_agents)
+            result = runtime.run(args.goal, all_agents=not args.focused_agents)
             final = result["final"]
             stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
             out_path = Path(args.output).expanduser().resolve() if args.output else settings.output_dir / f"ls360-{stamp}.md"
