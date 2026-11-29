@@ -58,6 +58,7 @@ class ToolBox:
         if any(part in self.SECRET_PARTS or part in self.SECRET_NAMES or part.startswith(".env") or part.startswith(".") for part in parts):
             raise ToolError("Access to hidden, credential or secret-like paths is blocked.")
         return candidate
+
     def call(self, name: str, arguments: dict[str, Any]) -> str:
         if name == "skills.search":
             query = str(arguments.get("query", "")).lower().strip()
