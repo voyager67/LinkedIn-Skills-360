@@ -237,7 +237,9 @@ def install(repo: Path, host: str, force: bool = False, dry_run: bool = False) -
             result.append((str(path.relative_to(repo)), write_file(path, antigravity_agent(slug, description, body), force, dry_run)))
         path = target / "linkedin-skills-360-orchestrator.md"
         description = "Primary LinkedIn Skills 360 coordinator that plans work and delegates to the 18 independent specialists."
-        result.append((str(path.relative_to(repo)), write_file(path, antigravity_agent("linkedin-skills-360-orchestrator", description, orchestrator, primary=True), force, dry_run)))
+        coordinator_skill = native_orchestrator_skill(agents).split("---", 2)[2].strip()
+        coordinator_prompt = orchestrator.rstrip() + "\\n\\n" + coordinator_skill
+        result.append((str(path.relative_to(repo)), write_file(path, antigravity_agent("linkedin-skills-360-orchestrator", description, coordinator_prompt, primary=True), force, dry_run)))
         result.extend(install_skill_pack(repo, repo / ".agents" / "skills", force, dry_run))
         skill_path = repo / ".agents" / "skills" / "linkedin-skills-360" / "SKILL.md"
         result.append((str(skill_path.relative_to(repo)), write_file(skill_path, native_orchestrator_skill(agents), force, dry_run)))
