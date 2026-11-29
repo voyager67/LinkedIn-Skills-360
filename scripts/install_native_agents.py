@@ -135,7 +135,11 @@ def codex_agent(
     if not primary:
         instructions += "\n\n" + safety_contract(slug)
     if primary and agents is not None:
-        instructions += "\n\n" + native_orchestrator_skill(agents)
+        coordinator_skill = native_orchestrator_skill(agents)
+        # Codex receives this content as TOML developer_instructions; the
+        # native skill's YAML frontmatter belongs only in .agents/skills/.
+        _frontmatter, _separator, skill_instructions = coordinator_skill.split("---", 2)
+        instructions += "\n\n" + skill_instructions.strip()
     return (
         f"name = {json.dumps(slug, ensure_ascii=False)}\n"
         f"description = {json.dumps(description, ensure_ascii=False)}\n"
