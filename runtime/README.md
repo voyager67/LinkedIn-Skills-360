@@ -133,7 +133,7 @@ Reports and machine-readable run manifests are saved in .ls360-output/ by defaul
 | Variable | Default | Purpose |
 |---|---:|---|
 | LS360_MAX_PARALLEL_AGENTS | 4 | Concurrent specialists, maximum 8 |
-| LS360_MAX_AGENTS | 6 | Planner-selected specialist limit, maximum 18 |
+| LS360_MAX_AGENTS | 6 | Domain-agent limit in explicit focused mode; maximum 18 |
 | LS360_MAX_AGENT_STEPS | 6 | Maximum tool/model turns per specialist |
 | LS360_MAX_MODEL_CALLS | 160 | Total model-request budget per run |
 | LS360_TIMEOUT_SECONDS | 90 | Provider request timeout |
