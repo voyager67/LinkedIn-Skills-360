@@ -78,7 +78,7 @@ class NativeInstallerTests(unittest.TestCase):
         agent = (target / "job-hunter.toml").read_text(encoding="utf-8")
         self.assertIn('name = "job-hunter"', agent)
         self.assertIn("developer_instructions =", agent)
-        self.assertNotIn("\nmodel =", agent)        self.assertNotIn("\nmodel =", agent)
+        self.assertNotIn("\nmodel =", agent)
         coordinator = (target / "linkedin-skills-360-orchestrator.toml").read_text(encoding="utf-8")
         self.assertIn("Available specialist agents", coordinator)
         self.assertNotIn("independently executing linkedin-skills-360-orchestrator specialist", coordinator)
