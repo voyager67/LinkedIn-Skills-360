@@ -49,6 +49,7 @@ class NativeInstallerTests(unittest.TestCase):
         primary = (target / "linkedin-skills-360-orchestrator.md").read_text(encoding="utf-8")
         self.assertIn("mainAgent: true", primary)
         self.assertIn("subagent: false", primary)
+        self.assertIn("  - invoke_subagent", primary)
         specialist = (target / "job-hunter.md").read_text(encoding="utf-8")
         self.assertIn("subagent: true", specialist)
         self.assertIn("Specialist mission for job-hunter", specialist)
