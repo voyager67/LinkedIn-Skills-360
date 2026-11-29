@@ -234,7 +234,6 @@ def install(repo: Path, host: str, force: bool = False, dry_run: bool = False) -
         description = "Primary LinkedIn Skills 360 coordinator that plans work and delegates to the 18 independent specialists."
         result.append((str(path.relative_to(repo)), write_file(path, codex_agent("linkedin-skills-360-orchestrator", description, orchestrator, primary=True, agents=agents), force, dry_run)))
         config_path = repo / ".codex" / "config.toml"
-        config_content = "[agents]\\nmax_concurrent_threads_per_session = 8\\n"
         result.append((str(config_path.relative_to(repo)), write_codex_config(config_path, force, dry_run)))
         skill_path = repo / ".agents" / "skills" / "linkedin-skills-360" / "SKILL.md"
         result.append((str(skill_path.relative_to(repo)), write_file(skill_path, native_orchestrator_skill(agents), force, dry_run)))
