@@ -20,7 +20,7 @@ def _registry() -> Registry:
 
 def _mcp_server():
     try:
-        from mcp.server.mcpserver import MCPServer
+        from mcp.server import MCPServer
     except ImportError as exc:
         raise RuntimeError('MCP support is optional. Install with: python -m pip install -e "./runtime[mcp]"') from exc
 
