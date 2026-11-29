@@ -22,3 +22,11 @@ Thumbs.db
 .venv/
 venv/
 *.egg-info/
+
+# Native host packs are generated from canonical agents/ and skills/ sources.
+# Keep local installation outputs out of source commits.
+.agents/agents/*.md
+.agents/skills/linkedin-skills-360/
+.claude/agents/*.md
+.claude/skills/linkedin-skills-360/
+.codex/agents/*.toml
