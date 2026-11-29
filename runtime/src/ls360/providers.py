@@ -49,7 +49,7 @@ class ModelClient:
             headers["Authorization"] = f"Bearer {self.settings.api_key}"
         data = self._post(
             f"{self.settings.base_url}/chat/completions",
-            {"model": self.settings.model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}], "temperature": 0.2},
+            {"model": self.settings.model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
             headers,
         )
         try:
@@ -72,7 +72,7 @@ class ModelClient:
         url = f"{self.settings.base_url}/models/{self.settings.model}:generateContent"
         data = self._post(
             url,
-            {"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": user}]}], "generationConfig": {"temperature": 0.2, "maxOutputTokens": 4096}},
+            {"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": user}]}], "generationConfig": {"maxOutputTokens": 4096}},
             {"x-goog-api-key": self.settings.api_key or ""},
         )
         try:
