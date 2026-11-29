@@ -13,7 +13,7 @@ LinkedIn Skills 360 now includes a local-first execution runtime. It turns the r
 5. Separate Quality Reviewer and Privacy & Fairness Reviewer calls inspect the outputs.
 6. A final synthesis call produces a report and machine-readable run manifest.
 
-All 18 specialist roles are executable through one provider interface. By default, the planner selects the smallest useful team. Use the all-agents option only when you explicitly want all 18 specialists to run independently.
+All 18 specialist roles execute independently by default: the planner creates distinct tasks for the 16 domain specialists; Privacy & Fairness Reviewer runs after those results; Quality Reviewer runs after privacy review. Add `--focused-agents` only when you explicitly want a smaller 1–6-agent domain team. Independent work runs concurrently up to the configured limit; dependencies run in later waves.
 
 ## Cost and model ownership
 
@@ -27,7 +27,7 @@ All 18 specialist roles are executable through one provider interface. By defaul
 
 This project does not consume repository-maintainer API credits and does not provide a hosted inference proxy.
 
-A paid consumer chat subscription is not automatically an API key. The runtime does not automate ChatGPT, Gemini or Claude browser sessions, reuse cookies, or bypass provider billing. A compatible AI host can connect through MCP, but the local autonomous runtime still uses the model configured by the user.
+The standalone runtime does not authenticate through ChatGPT, Gemini or Claude consumer browser sessions. It does not automate browser logins, reuse cookies, or bypass provider billing. For subscription-backed execution, use the native host routes (Codex CLI, Claude Code, Antigravity CLI or eligible ChatGPT Work) described in `docs/native-hosts.md`; the local runtime itself still uses the model endpoint the user configures.
 
 Optional Brave web search is a separate user-owned service and may have its own charges. It can be left unconfigured.
 
@@ -119,9 +119,11 @@ Run a user objective.
 <pre><code>ls360 run --goal "Build an evidence-based plan to find an AI/ML internship. Review my resume and target job descriptions in the workspace."
 </code></pre>
 
-Force all 18 specialists to execute independently (higher model usage).
+The default is full 18-agent execution. Use focused mode only when you explicitly prefer fewer model calls.
 
-<pre><code>ls360 run --all-agents --goal "Review my internship strategy from all 18 specialist perspectives."
+<pre><code>ls360 run --goal "Review my internship strategy from all 18 specialist perspectives."
+# Optional lower-usage mode: select only task-relevant domain specialists
+ls360 run --focused-agents --goal "Quickly review my profile headline."
 </code></pre>
 
 Reports and machine-readable run manifests are saved in .ls360-output/ by default.
@@ -138,7 +140,7 @@ Reports and machine-readable run manifests are saved in .ls360-output/ by defaul
 | LS360_WORKSPACE | .ls360-workspace | Private read-only input folder |
 | LS360_OUTPUT_DIR | .ls360-output | Local reports and manifests |
 
-Every run records model-call counts. All 18 roles plus the planner, two reviewers and final synthesis can require many requests, so set the budget deliberately.
+Every run records model-call counts. A full run invokes 16 domain roles, then the two reviewers, plus planner and synthesis; tool-using agents may make several requests each. Set the call budget and parallelism deliberately. The user's provider quota, local hardware and configured budget control how much work can complete.
 
 ## Optional web research
 
