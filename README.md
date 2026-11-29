@@ -39,7 +39,8 @@ LinkedIn is more than a profile and a feed. It is a professional identity, a job
 | Orchestrator | **1** |
 | Reusable templates | **32** |
 | Example prompts | **18** |
-| Local runtime | **Python 3.10+ (optional)** |\n| MCP host integration | **Python 3.11+ (optional)** |
+| Local runtime | **Python 3.10+ (optional)** |
+| MCP host integration | **Python 3.11+ (optional)** |
 | Required model provider | **None** |
 
 Counts are derived from repository contents. They describe the library, not adoption, benchmark performance or employment outcomes.
