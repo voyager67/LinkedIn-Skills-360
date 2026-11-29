@@ -84,17 +84,17 @@ def native_orchestrator_skill(agents: dict[str, tuple[str, str]]) -> str:
 def antigravity_agent(slug: str, description: str, body: str, primary: bool = False) -> str:
     # Tool names are checked against the current Antigravity built-in tool reference.
     frontmatter = (
-        "---\\n"
-        f"name: {json.dumps(slug)}\\n"
-        f"description: {json.dumps(description)}\\n"
-        "tools:\\n  - view_file\\n  - grep_search\\n  - list_dir\\n  - find_by_name\\n  - search_web\\n  - read_url_content\\n"
-        + ("  - invoke_subagent\\n" if primary else "")
-        + "skills:\\n  - skills\\n"
-        + f"mainAgent: {'true' if primary else 'false'}\\n"
-        + f"subagent: {'false' if primary else 'true'}\\n"
-        + "model: inherit\\n"
-        + "commandExecutionPolicy: sandbox\\n"
-        + "---\\n\\n"
+        "---\n"
+        f"name: {json.dumps(slug)}\n"
+        f"description: {json.dumps(description)}\n"
+        "tools:\n  - view_file\n  - grep_search\n  - list_dir\n  - find_by_name\n  - search_web\n  - read_url_content\n"
+        + ("  - invoke_subagent\n" if primary else "")
+        + "skills:\n  - skills\n" + ("  - .agents/skills/linkedin-skills-360\n" if primary else "")
+        + f"mainAgent: {'true' if primary else 'false'}\n"
+        + f"subagent: {'false' if primary else 'true'}\n"
+        + "model: inherit\n"
+        + "commandExecutionPolicy: sandbox\n"
+        + "---\n\n"
     )
     if primary:
         tail = (
