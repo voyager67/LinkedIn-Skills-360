@@ -27,3 +27,11 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check site JavaScript syntax
         run: node --check site/assets/site.js
+      - name: Install local runtime package
+        run: python -m pip install --no-deps -e ./runtime
+      - name: Run offline runtime tests
+        env:
+          PYTHONPATH: runtime/src
+        run: python -m unittest discover -s runtime/tests -v
+      - name: Check runtime CLI
+        run: ls360 --help
