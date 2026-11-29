@@ -39,7 +39,7 @@ LinkedIn is more than a profile and a feed. It is a professional identity, a job
 | Orchestrator | **1** |
 | Reusable templates | **32** |
 | Example prompts | **18** |
-| Runtime dependency | **None** |
+| Local runtime | **Python 3.10+ (optional)** |\n| MCP host integration | **Python 3.11+ (optional)** |
 | Required model provider | **None** |
 
 Counts are derived from repository contents. They describe the library, not adoption, benchmark performance or employment outcomes.
@@ -97,7 +97,7 @@ flowchart TD
 
 The 18 specialist role prompts cover profile optimization, job search, outreach, interviews, recruiting, content, career transition, research, quality, privacy/fairness, sales, company pages, ads, creator/community, candidate experience, recruiter operations and hiring-process design. See the [agent directory](agents/) and [handoff protocol](docs/agent-protocol.md).
 
-**Architecture honesty:** these are portable Markdown role specifications, not a bundled multi-agent runtime. Hosts with delegation can run specialists separately; a single-model host can follow the same handoffs sequentially. Persistent memory, tools, parallel execution and automatic discovery depend on the host.
+**Execution model:** the Markdown files define portable specialist roles and workflows. The repository now also includes an optional local BYO-model runtime that turns them into separate specialist model calls, validates dependencies, runs independent tasks concurrently, and performs quality/privacy reviews before synthesis. The runtime calls only a model endpoint configured by the user; see [Autonomous Runtime](runtime/README.md). MCP integration is optional and requires a compatible host.
 
 ## Built for every professional path
 
@@ -143,6 +143,22 @@ Attach or paste the selected skill into Claude, ChatGPT, Gemini, Codex or a loca
 Check facts, assumptions and sources. You decide whether to update a profile, send a message, publish a post, apply for a job or make a hiring decision.
 
 See [`INSTALL.md`](INSTALL.md) and [`adapters/`](adapters/README.md) for host guidance.
+
+## Run the autonomous multi-agent runtime
+
+For full orchestration, install the optional local runtime from the repository root. It runs on your machine and uses a model endpoint you configure.
+
+<pre><code>python -m venv .venv
+# Activate the environment, then:
+python -m pip install -e ./runtime
+cp runtime/.env.example .env
+ls360 doctor
+ls360 run --goal "Build a job-search plan using my redacted resume in .ls360-workspace/"
+</code></pre>
+
+Choose local Ollama for local inference without a model API charge, or configure your own hosted API key and pay the provider directly. The project does not proxy inference through maintainer-owned credits. Consumer chat subscriptions are not automatically API access. Optional MCP support exposes discovery and autonomous-run tools to compatible AI hosts. See [runtime setup, costs and limitations](runtime/README.md).
+
+The planner normally selects the smallest relevant specialist team. Use the explicit all-agents mode only when you want all 18 specialist roles to execute independently; it uses more model calls. Autonomous execution produces drafts, research and plans, not unauthorized LinkedIn account actions.
 
 ## Quality, privacy and trust
 
