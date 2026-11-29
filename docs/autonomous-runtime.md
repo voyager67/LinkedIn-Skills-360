@@ -60,6 +60,18 @@ All 18 specialist roles are executable by the provider interface. The planner no
 
 The runtime runs specialist prompts as separate requests to the configured model provider. It is not a swarm of separate model weights or separate provider accounts. Each specialist has an isolated role prompt and task context; calls may use the same underlying model or endpoint.
 
+## Full-team execution and review ordering
+
+In normal mode, the planner chooses only domain specialists. The runtime always runs Quality Reviewer and Privacy & Fairness Reviewer after those specialists complete, so neither reviewer can accidentally inspect an empty or partial work set.
+
+In explicit all-agents mode, the runtime schedules every role exactly once:
+1. The 16 non-reviewer specialists execute as separate agent tasks. Independent work runs concurrently; dependent work waits for its prerequisites.
+2. Privacy & Fairness Reviewer runs after all 16 domain-specialist tasks finish and receives their result set.
+3. Quality Reviewer runs after the privacy review and receives both the domain-specialist results and privacy findings.
+4. The final synthesis combines all 18 specialist outputs. Successful review-agent results are reused; the runtime does not call the reviewers a second time. If a reviewer task is skipped or fails, a bounded fallback review call is attempted and the failure is recorded.
+
+A failed domain specialist is recorded. Its dependent tasks are skipped rather than receiving a fabricated successful result; independent tasks continue. Reviewer fallbacks still run where the model-call budget permits.
+
 ## BYO-model and billing boundary
 
 - Local Ollama: no inference API charge for local inference; users supply hardware, electricity and model downloads.
