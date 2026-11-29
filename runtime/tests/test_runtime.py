@@ -173,7 +173,7 @@ class RuntimeTests(unittest.TestCase):
             if task.agent == "privacy-and-fairness-reviewer":
                 privacy_seen.append(set(domain_results))
                 return "privacy-review-complete"
-            privacy_seen.append(set(domain_results))
+            quality_seen.append(set(domain_results))
             return "quality-review-complete"
 
         with patch.object(runtime, "_run_agent", side_effect=fake_agent):
@@ -182,9 +182,10 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(len(started), 18)
         self.assertEqual(len(set(started)), 18)
         self.assertEqual(len(domain_results), 16)
-        self.assertEqual(len(privacy_seen), 2)
+        self.assertEqual(len(privacy_seen), 1)
+        self.assertEqual(len(quality_seen), 1)
         self.assertEqual(privacy_seen[0], domain_results)
-        self.assertEqual(privacy_seen[1], domain_results)
+        self.assertEqual(quality_seen[0], domain_results)
         self.assertEqual(started[-1], "quality-reviewer")
         self.assertEqual(result["specialists_executed"], 18)
         self.assertEqual(result["specialists_skipped"], 0)
