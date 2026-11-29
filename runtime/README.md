@@ -9,7 +9,7 @@ LinkedIn Skills 360 now includes a local-first execution runtime. It turns the r
 1. A planner reads the orchestrator, specialist catalogue and skill catalogue, then creates a validated task graph.
 2. The runtime loads selected specialist role prompts and relevant skill files.
 3. Specialists run as separate model calls. Independent tasks execute concurrently; dependent tasks wait for prerequisites.
-4. Each specialist can use bounded tools to search/read skills, inspect the user's configured workspace, and optionally conduct web research.
+4. Each specialist can use bounded tools to search/read skills, read approved shared reference files from docs/, templates/ and examples/, inspect the user's configured workspace, and optionally conduct web research.
 5. Separate Quality Reviewer and Privacy & Fairness Reviewer calls inspect the outputs.
 6. A final synthesis call produces a report and machine-readable run manifest.
 
@@ -103,7 +103,7 @@ Put redacted input files in .ls360-workspace/, for example:
   career-goals.md
 </code></pre>
 
-Built-in tools list, search and read supported text files inside this folder. They do not edit originals. The runtime blocks path traversal, symlink escapes, hidden folders and common credential files. Do not put passwords, tokens, cookies, identity documents or unnecessary sensitive data in this workspace.
+Built-in tools can read shared project reference files only from docs/, templates/ and examples/, so skills can follow cross-references such as docs/profile-rubric.md. User-workspace tools list, search and read supported text files inside the configured folder; they do not edit originals. Both path boundaries block traversal and symlink escapes, and hidden folders/credential files are excluded. Do not put passwords, tokens, cookies, identity documents or unnecessary sensitive data in this workspace.
 
 ## Run it
 
