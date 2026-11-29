@@ -13,7 +13,7 @@ Open [`skills/README.md`](skills/README.md), choose one workflow and paste or at
 
 ## Use the orchestrator
 
-Provide `agents/orchestrator.md` plus the relevant specialist prompt. If your host supports delegation, it may hand off to specialists. Otherwise, follow the same sequence in one conversation. This repository ships prompt specifications rather than a runtime.
+Choose the execution route that matches your AI environment: install native agent packs for subscription-backed subagents, or install the local BYO-model runtime for Ollama/your own model endpoint. The 18 canonical role prompts remain the source of truth.
 
 ## Use the project website
 
@@ -30,6 +30,15 @@ node --check site/assets/site.js
 ## Privacy
 
 Redact personal contact details, account IDs, addresses and candidate identifiers. Never provide LinkedIn passwords, cookies, session tokens or one-time codes. Keep filled trackers, resumes and candidate notes in a private workspace; do not commit them to this repository. Review [`docs/privacy-and-safety.md`](docs/privacy-and-safety.md).
+
+## Install native subscription-backed agents
+
+To install 18 independently addressable specialist roles into the native subagent systems of Codex CLI, Claude Code and Google Antigravity CLI, run:
+
+<pre><code>python scripts/install_native_agents.py --all
+</code></pre>
+
+Then start the host and select/use its LinkedIn Skills 360 coordinator. The native host runs subagents under the user's signed-in model account and plan allowance; no maintainer API key is used. See [host-specific setup, plan limits and exact commands](docs/native-hosts.md).
 
 ## Run the autonomous runtime
 
