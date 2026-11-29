@@ -65,7 +65,7 @@ class NativeInstallerTests(unittest.TestCase):
         self.assertIn("first run the 16 non-reviewer specialists", primary)
         self.assertIn("then invoke privacy-and-fairness-reviewer", primary)
         self.assertIn("then invoke quality-reviewer", primary)
-        self.assertNotIn("\\n", primary)
+        self.assertIn("\n## Available specialist agents\n", primary)
         self.assertTrue(primary.startswith("---\nname:"))
         self.assertNotIn("skills:", primary)
         specialist = (target / "job-hunter.md").read_text(encoding="utf-8")
