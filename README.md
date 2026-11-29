@@ -163,24 +163,22 @@ The planner normally selects the smallest relevant specialist team. Use the expl
 
 ## Use your own AI subscription with native agents
 
-The native agent-pack installer converts the canonical 18 specialist prompts into the formats used by Codex CLI, Claude Code and Google Antigravity CLI. These platforms run each specialist in their own native subagent context using the model access and usage allowance of the user's signed-in account.
+The native agent-pack installer deploys the canonical **18 specialist agents and all 141 skills** into the native discovery format for Codex CLI, Claude Code and Google Antigravity CLI. Each specialist runs as an independent subagent under the user's signed-in AI account; each host enforces its own usage quota and limits.
 
 From the repository root:
 
 <pre><code>python scripts/install_native_agents.py --all
 </code></pre>
 
-Then start the AI tool and use its LinkedIn Skills 360 orchestrator. For a complete audit, explicitly request all 18 specialist agents. For routine tasks, the orchestrator selects the relevant specialists.
+Then start the AI tool and use the LinkedIn Skills 360 coordinator. The native installer preserves existing files by default. Use `--force` only when intentionally replacing generated files.
 
-- **Codex CLI:** project agents are installed under .codex/agents/.
-- **Claude Code:** specialist subagents are installed under .claude/agents/ and the /linkedin-skills-360 skill is installed under .claude/skills/.
-- **Google Antigravity CLI:** custom subagents and a selectable primary coordinator are installed under .agents/agents/; the shared orchestration skill is installed under .agents/skills/linkedin-skills-360/.
-- **Codex CLI:** custom agents are installed under .codex/agents/; the shared orchestration skill is installed under .agents/skills/linkedin-skills-360/.
+- **Codex CLI:** 18 agents in `.codex/agents/`; 141 skills plus the coordinator skill in `.agents/skills/`; native parallelism set to 8 concurrent threads unless the user already configured a different value.
+- **Claude Code:** 18 subagents in `.claude/agents/`; 141 skills plus `/linkedin-skills-360` in `.claude/skills/`.
+- **Google Antigravity CLI:** 18 subagents plus the primary coordinator in `.agents/agents/`; 141 skills plus the coordinator skill in `.agents/skills/`.
 
-No maintainer API key or hosted inference service is used. The user's own subscription quotas and usage limits apply; independent agent calls use more of that allowance than a single-model response. Other AI chat interfaces need native subagent support to execute independent agents. The separate local runtime supports Ollama or user-owned API endpoints.
+No maintainer API key or hosted inference service is used. The user's own subscription quotas and usage limits apply; independent agent calls use more of that allowance than a single-model response. Ordinary AI chat interfaces without native subagent support cannot execute independent agents just by receiving a repository URL. The separate local runtime supports Ollama or user-owned API endpoints.
 
 See [native host installation and subscription billing notes](docs/native-hosts.md).
-
 ## Quality, privacy and trust
 
 - **Evidence before adjectives:** never invent achievements, numbers, credentials, employment history or candidate qualifications.
