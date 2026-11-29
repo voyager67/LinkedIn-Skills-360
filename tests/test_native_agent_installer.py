@@ -44,15 +44,22 @@ class NativeInstallerTests(unittest.TestCase):
     def test_antigravity_emits_18_subagents_and_primary_coordinator(self):
         results = installer.install(self.repo, "antigravity")
         target = self.repo / ".agents" / "agents"
-        self.assertEqual(len(results), 19)
+        self.assertEqual(len(results), 20)
         self.assertEqual(len(list(target.glob("*.md"))), 19)
         primary = (target / "linkedin-skills-360-orchestrator.md").read_text(encoding="utf-8")
         self.assertIn("mainAgent: true", primary)
         self.assertIn("subagent: false", primary)
         self.assertIn("  - invoke_subagent", primary)
+        self.assertIn("  - search_web", primary)
+        self.assertIn("skills:\\n  - skills", primary)
         specialist = (target / "job-hunter.md").read_text(encoding="utf-8")
         self.assertIn("subagent: true", specialist)
+        self.assertIn("  - search_web", specialist)
+        self.assertIn("  - read_url_content", specialist)
         self.assertIn("Specialist mission for job-hunter", specialist)
+        skill = self.repo / ".agents" / "skills" / "linkedin-skills-360" / "SKILL.md"
+        self.assertTrue(skill.is_file())
+        self.assertIn("invoke all 18 specialists independently", skill.read_text(encoding="utf-8"))
 
     def test_claude_emits_18_subagents_and_invokable_skill(self):
         results = installer.install(self.repo, "claude")
@@ -66,7 +73,7 @@ class NativeInstallerTests(unittest.TestCase):
     def test_codex_emits_18_custom_agents_and_orchestrator(self):
         results = installer.install(self.repo, "codex")
         target = self.repo / ".codex" / "agents"
-        self.assertEqual(len(results), 19)
+        self.assertEqual(len(results), 20)
         self.assertEqual(len(list(target.glob("*.toml"))), 19)
         agent = (target / "job-hunter.toml").read_text(encoding="utf-8")
         self.assertIn('name = "job-hunter"', agent)
