@@ -202,6 +202,27 @@ def write_codex_config(path: Path, force: bool, dry_run: bool) -> str:
     return "would merge concurrency setting" if dry_run else "added concurrency setting"
 
 
+def install_skill_pack(
+    repo: Path,
+    target_root: Path,
+    force: bool,
+    dry_run: bool,
+) -> list[tuple[str, str]]:
+    """Copy every canonical SKILL.md into a host-native skill-discovery directory."""
+    source_files = sorted((repo / "skills").glob("*/SKILL.md"))
+    if len(source_files) != 141:
+        raise ValueError(f"Expected 141 canonical skills; found {len(source_files)}.")
+    result: list[tuple[str, str]] = []
+    for source in source_files:
+        destination = target_root / source.parent.name / "SKILL.md"
+        content = source.read_text(encoding="utf-8")
+        result.append((
+            str(destination.relative_to(repo)),
+            write_file(destination, content, force, dry_run),
+        ))
+    return result
+
+
 def install(repo: Path, host: str, force: bool = False, dry_run: bool = False) -> list[tuple[str, str]]:
     agents, orchestrator = load_agents(repo)
     result: list[tuple[str, str]] = []
@@ -214,6 +235,7 @@ def install(repo: Path, host: str, force: bool = False, dry_run: bool = False) -
         path = target / "linkedin-skills-360-orchestrator.md"
         description = "Primary LinkedIn Skills 360 coordinator that plans work and delegates to the 18 independent specialists."
         result.append((str(path.relative_to(repo)), write_file(path, antigravity_agent("linkedin-skills-360-orchestrator", description, orchestrator, primary=True), force, dry_run)))
+        result.extend(install_skill_pack(repo, repo / ".agents" / "skills", force, dry_run))
         skill_path = repo / ".agents" / "skills" / "linkedin-skills-360" / "SKILL.md"
         result.append((str(skill_path.relative_to(repo)), write_file(skill_path, native_orchestrator_skill(agents), force, dry_run)))
 
@@ -222,6 +244,7 @@ def install(repo: Path, host: str, force: bool = False, dry_run: bool = False) -
         for slug, (description, body) in agents.items():
             path = target / f"{slug}.md"
             result.append((str(path.relative_to(repo)), write_file(path, claude_agent(slug, description, body), force, dry_run)))
+        result.extend(install_skill_pack(repo, repo / ".claude" / "skills", force, dry_run))
         path = repo / ".claude" / "skills" / "linkedin-skills-360" / "SKILL.md"
         result.append((str(path.relative_to(repo)), write_file(path, claude_orchestrator_skill(agents), force, dry_run)))
 
@@ -235,6 +258,7 @@ def install(repo: Path, host: str, force: bool = False, dry_run: bool = False) -
         result.append((str(path.relative_to(repo)), write_file(path, codex_agent("linkedin-skills-360-orchestrator", description, orchestrator, primary=True, agents=agents), force, dry_run)))
         config_path = repo / ".codex" / "config.toml"
         result.append((str(config_path.relative_to(repo)), write_codex_config(config_path, force, dry_run)))
+        result.extend(install_skill_pack(repo, repo / ".agents" / "skills", force, dry_run))
         skill_path = repo / ".agents" / "skills" / "linkedin-skills-360" / "SKILL.md"
         result.append((str(skill_path.relative_to(repo)), write_file(skill_path, native_orchestrator_skill(agents), force, dry_run)))
     else:
