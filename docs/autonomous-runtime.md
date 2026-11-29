@@ -27,10 +27,10 @@ Specialist A Specialist B Specialist N
      Dependency execution waves
               |
               v
-       Quality review
+   Privacy & fairness review
               |
               v
-  Privacy & fairness review
+       Quality review
               |
               v
         Final synthesis
@@ -56,21 +56,19 @@ Specialist A Specialist B Specialist N
 
 ## Execution semantics
 
-All 18 specialist roles are executable by the provider interface. The planner normally chooses the smallest useful team; this avoids spending 18 independent specialist calls on a simple task. The explicit all-agents mode runs all 18 specialist roles independently. Parallel execution is used for independent tasks; dependent tasks run in subsequent waves.
+All 18 specialist roles execute independently by default. The planner assigns bounded objectives to the 16 domain specialists; Privacy & Fairness Reviewer then inspects the completed domain work, followed by Quality Reviewer. Use focused mode only when explicitly requested. Independent tasks run concurrently within the configured cap; dependent tasks run in later waves.
 
 The runtime runs specialist prompts as separate requests to the configured model provider. It is not a swarm of separate model weights or separate provider accounts. Each specialist has an isolated role prompt and task context; calls may use the same underlying model or endpoint.
 
 ## Full-team execution and review ordering
 
-In normal mode, the planner chooses only domain specialists. The runtime always runs Quality Reviewer and Privacy & Fairness Reviewer after those specialists complete, so neither reviewer can accidentally inspect an empty or partial work set.
-
-In explicit all-agents mode, the runtime schedules every role exactly once:
-1. The 16 non-reviewer specialists execute as separate agent tasks. Independent work runs concurrently; dependent work waits for its prerequisites.
+Every default run schedules all 18 roles exactly once:
+1. The 16 domain specialists execute as separate agent tasks. Independent work runs concurrently; dependent work waits for its prerequisites.
 2. Privacy & Fairness Reviewer runs after all 16 domain-specialist tasks finish and receives their result set.
 3. Quality Reviewer runs after the privacy review and receives both the domain-specialist results and privacy findings.
 4. The final synthesis combines all 18 specialist outputs. Successful review-agent results are reused; the runtime does not call the reviewers a second time. If a reviewer task is skipped or fails, a bounded fallback review call is attempted and the failure is recorded.
 
-A failed domain specialist is recorded. Its dependent tasks are skipped rather than receiving a fabricated successful result; independent tasks continue. Reviewer fallbacks still run where the model-call budget permits.
+A failed domain specialist is recorded. Its dependent tasks are skipped rather than receiving a fabricated successful result; independent tasks continue. Reviewer fallbacks still run where the model-call budget permits. A focused run can be requested explicitly; in that mode 1–6 relevant domain specialists run before the same two review stages.
 
 ## BYO-model and billing boundary
 
@@ -83,7 +81,7 @@ A failed domain specialist is recorded. Its dependent tasks are skipped rather t
 
 ## Host interoperability
 
-The standalone CLI works without an AI host integration. Optional MCP support exposes tools for compatible hosts to discover specialists/skills or request an autonomous run. MCP hosts choose how and when to invoke tools. Host support and configuration vary; an MCP server does not make every chat subscription a programmable model API.
+The standalone CLI works with a user-configured model endpoint. Subscription-backed native routes are provided by Codex CLI, Claude Code, Google Antigravity CLI and eligible ChatGPT Work. Optional MCP support exposes tools to compatible hosts, but does not convert a consumer chat subscription into API access or make every chat application compatible.
 
 The MCP Python SDK v2 requires Python 3.11+. The core CLI/runtime supports Python 3.10+.
 
