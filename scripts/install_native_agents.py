@@ -89,7 +89,6 @@ def antigravity_agent(slug: str, description: str, body: str, primary: bool = Fa
         f"description: {json.dumps(description)}\n"
         "tools:\n  - view_file\n  - grep_search\n  - list_dir\n  - find_by_name\n  - search_web\n  - read_url_content\n"
         + ("  - invoke_subagent\n" if primary else "")
-        + "skills:\n  - skills\n" + ("  - .agents/skills/linkedin-skills-360\n" if primary else "")
         + f"mainAgent: {'true' if primary else 'false'}\n"
         + f"subagent: {'false' if primary else 'true'}\n"
         + "model: inherit\n"
@@ -197,6 +196,9 @@ def install(repo: Path, host: str, force: bool = False, dry_run: bool = False) -
         path = target / "linkedin-skills-360-orchestrator.toml"
         description = "Primary LinkedIn Skills 360 coordinator that plans work and delegates to the 18 independent specialists."
         result.append((str(path.relative_to(repo)), write_file(path, codex_agent("linkedin-skills-360-orchestrator", description, orchestrator, primary=True, agents=agents), force, dry_run)))
+        config_path = repo / ".codex" / "config.toml"
+        config_content = "[agents]\\nmax_concurrent_threads_per_session = 8\\n"
+        result.append((str(config_path.relative_to(repo)), write_file(config_path, config_content, force, dry_run)))
         skill_path = repo / ".agents" / "skills" / "linkedin-skills-360" / "SKILL.md"
         result.append((str(skill_path.relative_to(repo)), write_file(skill_path, native_orchestrator_skill(agents), force, dry_run)))
     else:
