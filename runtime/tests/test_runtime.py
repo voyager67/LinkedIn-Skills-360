@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -131,6 +132,40 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn("Python experience", result)
         self.assertIn("Python, machine learning", client.calls[1][1])
 
+    def test_scheduler_runs_independent_tasks_concurrently_then_waits_for_dependencies(self):
+        a, b, c = list(self.registry.agents)[:3]
+        plan = json.dumps({"summary": "dependency plan", "tasks": [
+            {"id": "research-a", "agent": a, "objective": "Research A", "skills": [], "depends_on": []},
+            {"id": "research-b", "agent": b, "objective": "Research B", "skills": [], "depends_on": []},
+            {"id": "synthesis-input", "agent": c, "objective": "Combine A and B", "skills": [], "depends_on": ["research-a", "research-b"]},
+        ]})
+        client = FakeClient([plan])
+        runtime = AutonomousOrchestrator(self.registry, client, self.settings)
+        barrier = threading.Barrier(2, timeout=3)
+        lock = threading.Lock()
+        started = []
+        dependency_inputs = {}
+
+        def fake_agent(task, goal, dependencies):
+            if task.task_id in {"research-a", "research-b"}:
+                with lock:
+                    started.append(task.task_id)
+                barrier.wait()
+            else:
+                dependency_inputs.update(dependencies)
+            return f"result-{task.task_id}"
+
+        with patch.object(runtime, "_run_agent", side_effect=fake_agent):
+            result = runtime.run("Research two items and combine them")
+
+        self.assertEqual(set(started), {"research-a", "research-b"})
+        self.assertEqual(set(dependency_inputs), {"research-a", "research-b"})
+        self.assertEqual(dependency_inputs["research-a"], "result-research-a")
+        self.assertEqual(dependency_inputs["research-b"], "result-research-b")
+        self.assertEqual(result["execution_order"][-1], "synthesis-input")
+        self.assertEqual(result["specialists_executed"], 3)
+        self.assertEqual(result["agent_failures"], [])
+
     def test_run_executes_specialists_then_reviewers_and_synthesis(self):
         agent_slug = next(iter(self.registry.agents))
         plan = json.dumps({"summary": "one agent plan", "tasks": [{"id": "t1", "agent": agent_slug, "objective": "Review profile", "skills": [], "depends_on": []}]})
@@ -185,6 +220,40 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(result, "hello")
         self.assertEqual(request.full_url, "http://127.0.0.1:1234/v1/chat/completions")
         self.assertEqual(request.get_header("Authorization"), "Bearer user-key")
+
+    def test_openai_provider_uses_user_key_and_model_endpoint(self):
+        settings = Settings("openai", "gpt-test", "openai-user-key", "https://api.openai.com/v1", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
+        with patch("urllib.request.urlopen", return_value=FakeResponse({"choices": [{"message": {"content": "hello"}}]})) as mocked:
+            result = ModelClient(settings).generate("system", "user")
+        request = mocked.call_args.args[0]
+        self.assertEqual(result, "hello")
+        self.assertEqual(request.full_url, "https://api.openai.com/v1/chat/completions")
+        self.assertEqual(request.get_header("Authorization"), "Bearer openai-user-key")
+
+    def test_anthropic_provider_uses_user_key_and_messages_api(self):
+        settings = Settings("anthropic", "claude-test", "anthropic-user-key", "https://api.anthropic.com", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
+        with patch("urllib.request.urlopen", return_value=FakeResponse({"content": [{"type": "text", "text": "hello"}]})) as mocked:
+            result = ModelClient(settings).generate("system", "user")
+        request = mocked.call_args.args[0]
+        headers = {key.lower(): value for key, value in request.header_items()}
+        payload = json.loads(request.data)
+        self.assertEqual(result, "hello")
+        self.assertEqual(request.full_url, "https://api.anthropic.com/v1/messages")
+        self.assertEqual(headers["x-api-key"], "anthropic-user-key")
+        self.assertEqual(headers["anthropic-version"], "2023-06-01")
+        self.assertEqual(payload["system"], "system")
+
+    def test_ollama_provider_uses_local_chat_endpoint_without_api_key(self):
+        settings = Settings("ollama", "llama-local", None, "http://127.0.0.1:11434", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
+        with patch("urllib.request.urlopen", return_value=FakeResponse({"message": {"content": "hello"}})) as mocked:
+            result = ModelClient(settings).generate("system", "user")
+        request = mocked.call_args.args[0]
+        payload = json.loads(request.data)
+        self.assertEqual(result, "hello")
+        self.assertEqual(request.full_url, "http://127.0.0.1:11434/api/chat")
+        self.assertFalse(payload["stream"])
+        self.assertEqual(payload["model"], "llama-local")
+        self.assertIsNone(request.get_header("Authorization"))
 
     def test_gemini_provider_uses_user_key_and_model_endpoint(self):
         settings = Settings("gemini", "gemini-test", "gemini-user-key", "https://generativelanguage.googleapis.com/v1beta", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
