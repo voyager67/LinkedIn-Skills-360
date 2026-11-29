@@ -19,6 +19,8 @@ def make_fixture_repo(root: Path) -> Path:
     (root / "agents").mkdir(parents=True)
     (root / "skills").mkdir(parents=True)
     (root / "agents" / "orchestrator.md").write_text("# Orchestrator", encoding="utf-8")
+    (root / "docs").mkdir()
+    (root / "docs" / "profile-rubric.md").write_text("# Profile rubric\\nUse transparent, evidence-based criteria.", encoding="utf-8")
     agent_slugs = [
         "candidate-experience-partner", "career-growth-coach", "career-transition-advisor",
         "content-strategist", "creator-community-manager", "hiring-process-designer",
@@ -80,6 +82,38 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(len(self.registry.agents), 18)
         self.assertEqual(len(self.registry.skills), 141)
         self.assertIn("orchestrator", self.registry.orchestrator.lower())
+
+    def test_repository_read_loads_canonical_skill_reference(self):
+        tools = ToolBox(self.registry, self.workspace)
+        result = tools.call("repository.read", {"path": "docs/profile-rubric.md"})
+        self.assertIn("transparent, evidence-based criteria", result)
+
+    def test_repository_read_blocks_arbitrary_source_and_traversal(self):
+        tools = ToolBox(self.registry, self.workspace)
+        with self.assertRaises(ToolError):
+            tools.call("repository.read", {"path": "README.md"})
+        with self.assertRaises(ToolError):
+            tools.call("repository.read", {"path": "../README.md"})
+        with self.assertRaises(ToolError):
+            tools.call("repository.read", {"path": "docs/../../README.md"})
+
+    def test_repository_read_blocks_hidden_and_secret_paths(self):
+        tools = ToolBox(self.registry, self.workspace)
+        (self.root / "docs" / ".env").write_text("TOKEN=never", encoding="utf-8")
+        with self.assertRaises(ToolError):
+            tools.call("repository.read", {"path": "docs/.env"})
+
+    def test_repository_read_blocks_symlink_escape(self):
+        outside = Path(self.temp.name) / "outside.md"
+        outside.write_text("private", encoding="utf-8")
+        link = self.root / "docs" / "outside-link.md"
+        try:
+            link.symlink_to(outside)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symlinks are unavailable in this environment")
+        tools = ToolBox(self.registry, self.workspace)
+        with self.assertRaises(ToolError):
+            tools.call("repository.read", {"path": "docs/outside-link.md"})
 
     def test_workspace_read_and_search(self):
         tools = ToolBox(self.registry, self.workspace)
