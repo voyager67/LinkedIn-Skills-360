@@ -212,7 +212,7 @@ class RuntimeTests(unittest.TestCase):
             return "quality-review-complete"
 
         with patch.object(runtime, "_run_agent", side_effect=fake_agent):
-            result = runtime.run("Run all specialist agents", all_agents=True)
+            result = runtime.run("Run all specialist agents")
 
         self.assertEqual(len(started), 18)
         self.assertEqual(len(set(started)), 18)
@@ -329,7 +329,7 @@ class RuntimeTests(unittest.TestCase):
             return f"result-{task.task_id}"
 
         with patch.object(runtime, "_run_agent", side_effect=fake_agent):
-            result = runtime.run("Research two items and combine them")
+            result = runtime.run("Research two items and combine them", all_agents=False)
 
         self.assertEqual(set(started), {"research-a", "research-b"})
         self.assertEqual(set(dependency_inputs), {"research-a", "research-b"})
@@ -344,7 +344,7 @@ class RuntimeTests(unittest.TestCase):
         plan = json.dumps({"summary": "one agent plan", "tasks": [{"id": "t1", "agent": agent_slug, "objective": "Review profile", "skills": [], "depends_on": []}]})
         client = FakeClient([plan])
         runtime = AutonomousOrchestrator(self.registry, client, self.settings)
-        result = runtime.run("Review my profile")
+        result = runtime.run("Review my profile", all_agents=False)
         self.assertEqual(result["specialists_executed"], 1)
         self.assertEqual(result["model_calls"], 5)
         self.assertTrue(result["final"])
@@ -359,7 +359,7 @@ class RuntimeTests(unittest.TestCase):
         client = FakeClient([plan])
         runtime = AutonomousOrchestrator(self.registry, client, self.settings)
         with patch.object(runtime, "_run_agent", side_effect=RuntimeError("simulated specialist failure")):
-            result = runtime.run("Review my profile")
+            result = runtime.run("Review my profile", all_agents=False)
         self.assertEqual(len(result["agent_failures"]), 1)
         self.assertIn("simulated specialist failure", result["agent_failures"][0]["error"])
         self.assertTrue(result["quality_review"])
@@ -384,7 +384,7 @@ class RuntimeTests(unittest.TestCase):
             return "independent result"
 
         with patch.object(runtime, "_run_agent", side_effect=fake_agent):
-            result = runtime.run("Continue independent work after a failure")
+            result = runtime.run("Continue independent work after a failure", all_agents=False)
 
         self.assertCountEqual(called, ["failed-source", "independent"])
         self.assertEqual(result["specialists_executed"], 2)
@@ -415,7 +415,7 @@ class RuntimeTests(unittest.TestCase):
         ]})
         runtime = AutonomousOrchestrator(self.registry, FakeClient([plan]), self.settings)
         with self.assertRaises(ValueError):
-            runtime.run("Cycle test")
+            runtime.run("Cycle test", all_agents=False)
 
     def test_openai_compatible_provider_uses_user_key(self):
         settings = Settings("openai-compatible", "local-model", "user-key", "http://127.0.0.1:1234/v1", 5, 2, 2, 6, 120, None, self.workspace, self.settings.output_dir)
