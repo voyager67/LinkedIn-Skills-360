@@ -45,17 +45,12 @@ codex
 </code></pre>
 
 3. Sign in with the ChatGPT account you want to use.
-4. Ask Codex:
+4. Ask Codex to invoke the installed project skill (or use its coordinator custom agent):
 
-<pre><code>Use the linkedin-skills-360-orchestrator custom agent.
-Read agents/orchestrator.md and docs/agent-protocol.md.
-Understand my objective, choose relevant canonical skills, and delegate
-independent work to the installed specialist subagents. Run independent
-tasks concurrently, wait for results, then run quality and privacy review.
-For a comprehensive full-team audit, invoke all 18 specialists independently.
+<pre><code>$linkedin-skills-360 I want a complete AI/ML internship search and profile strategy.
 </code></pre>
 
-Project-scoped definitions are generated in .codex/agents/. Codex custom agents inherit the parent session's provider, permissions and MCP servers. Multi-agent tools are enabled by default unless disabled in the user's Codex configuration.
+Project-scoped custom agents are generated in .codex/agents/ and the reusable coordinator skill in .agents/skills/linkedin-skills-360/SKILL.md. Codex discovers project custom-agent TOML files from .codex/agents/ and project skills from .agents/skills/. Its subagents inherit the parent session's provider, permissions and MCP servers. Current Codex releases enable subagent workflows by default; the coordinator requests native parallel delegation explicitly and waits for all requested results.
 
 ## Claude Code — Claude Pro, Max or Ultra
 
