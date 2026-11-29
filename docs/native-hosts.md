@@ -125,14 +125,14 @@ agy --version
 agy
 </code></pre>
 
-4. In Antigravity CLI, type /agents and select linkedin-skills-360-orchestrator as the primary agent.
+4. In Antigravity CLI, type /agents and select linkedin-skills-360-orchestrator as the primary agent, or ask it to use the linkedin-skills-360 workspace skill.
 5. Give it the outcome you want. The primary coordinator can delegate to the installed custom subagents using native Antigravity subagent invocation. Use /agents to inspect running and completed subagents.
 
 To prevent the account from purchasing extra credits after its included quota is exhausted, open Antigravity Settings and set **AI Credit Overages** to **Never**. The run will then stop when the included quota is exhausted and resume when the quota refreshes; it will not automatically use purchased credits.
 
 **Jio partner-bundle note (India):** Google Antigravity's support forum has clarified that the 18-month Jio Google AI Pro offer receives Pro-level quota refreshes on the included Gemini 3.8 Flash model, but partner-bundled promotional access may not include every model available to directly billed Google AI Pro subscribers. Check the actual Antigravity model picker for the signed-in account; do not assume the Jio offer has the same model entitlements as a directly billed Pro plan. See [Google Antigravity's Jio-plan clarification](https://discuss.ai.google.dev/t/will-jio-bundled-google-ai-pro-users-get-access-to-gemini-4-hydrogen-in-antigravity/202496).
 
-The generator creates workspace-scoped definitions under .agents/agents/. Each specialist has subagent: true and inherits the parent model tier by default. The primary coordinator has mainAgent: true.
+The generator creates workspace-scoped definitions under .agents/agents/ and the reusable orchestrator skill under .agents/skills/linkedin-skills-360/SKILL.md. The primary coordinator loads the canonical 141 skills and the LinkedIn Skills 360 orchestration skill; each specialist is marked subagent: true and inherits the parent model tier by default. The primary coordinator has mainAgent: true and the invoke_subagent capability.
 
 ## What happens when an agent runs?
 
