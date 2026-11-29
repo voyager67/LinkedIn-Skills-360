@@ -33,7 +33,7 @@ Redact personal contact details, account IDs, addresses and candidate identifier
 
 ## Install native subscription-backed agents
 
-To install 18 independently addressable specialist roles into the native subagent systems of Codex CLI, Claude Code and Google Antigravity CLI, run:
+To install all 18 independently addressable specialist roles, the coordinator, and all 141 native skill folders into Codex CLI, Claude Code and Google Antigravity CLI, run:
 
 <pre><code>python scripts/install_native_agents.py --all
 </code></pre>
