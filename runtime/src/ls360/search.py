@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -18,6 +20,8 @@ class BraveSearch:
     def __init__(self, api_key: str | None, timeout: int = 30):
         self.api_key = api_key
         self.timeout = timeout
+        self._rate_lock = threading.Lock()
+        self._last_request_at = 0.0
 
     @property
     def enabled(self) -> bool:
@@ -30,6 +34,14 @@ class BraveSearch:
             raise SearchError("Search query must contain 1 to 600 characters.")
         params = urllib.parse.urlencode({"q": query, "country": country, "search_lang": "en", "count": 8, "maximum_number_of_tokens": 4096, "context_threshold_mode": "balanced", "enable_source_metadata": "true"})
         request = urllib.request.Request(f"{self.ENDPOINT}?{params}", headers={"X-Subscription-Token": self.api_key, "Accept": "application/json"})
+        # Brave documents a one-request-per-second sliding-window limit.
+        # Serialize parallel specialist searches so they do not spend the
+        # user's separate search quota on avoidable 429 responses.
+        with self._rate_lock:
+            wait_seconds = 1.0 - (time.monotonic() - self._last_request_at)
+            if wait_seconds > 0:
+                time.sleep(wait_seconds)
+            self._last_request_at = time.monotonic()
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 payload = json.loads(response.read(8_000_000).decode("utf-8"))
