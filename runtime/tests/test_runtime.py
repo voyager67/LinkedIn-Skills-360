@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from ls360.config import Settings
-from ls360.orchestrator import AgentTask, AutonomousOrchestrator
+from ls360.orchestrator import AgentTask, AutonomousOrchestrator, BudgetedClient, ModelCallBudgetExceeded
 from ls360.providers import ModelClient
 from ls360.registry import Registry
 from ls360.tools import ToolBox, ToolError
@@ -140,6 +140,32 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(result["specialists_executed"], 1)
         self.assertEqual(result["model_calls"], 5)
         self.assertTrue(result["final"])
+
+    def test_run_isolates_specialist_failure_and_still_synthesizes(self):
+        agent_slug = next(iter(self.registry.agents))
+        plan = json.dumps({"summary": "one agent plan", "tasks": [{"id": "t1", "agent": agent_slug, "objective": "Review profile", "skills": [], "depends_on": []}]})
+        client = FakeClient([plan])
+        runtime = AutonomousOrchestrator(self.registry, client, self.settings)
+        with patch.object(runtime, "_run_agent", side_effect=RuntimeError("simulated specialist failure")):
+            result = runtime.run("Review my profile")
+        self.assertEqual(len(result["agent_failures"]), 1)
+        self.assertIn("simulated specialist failure", result["agent_failures"][0]["error"])
+        self.assertTrue(result["quality_review"])
+        self.assertTrue(result["privacy_review"])
+        self.assertTrue(result["final"])
+
+    def test_budgeted_client_reserves_calls_for_review_and_synthesis(self):
+        client = BudgetedClient(FakeClient(), limit=5)
+        client.reserve(3)
+        self.assertEqual(client.generate("system", "one"), "ok")
+        self.assertEqual(client.generate("system", "two"), "ok")
+        with self.assertRaises(ModelCallBudgetExceeded):
+            client.generate("system", "three")
+        client.reserve(2)
+        self.assertEqual(client.generate("system", "three"), "ok")
+        client.reserve(0)
+        self.assertEqual(client.generate("system", "four"), "ok")
+        self.assertEqual(client.calls, 4)
 
     def test_run_rejects_dependency_cycle(self):
         a, b = list(self.registry.agents)[:2]
