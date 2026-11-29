@@ -70,8 +70,8 @@ def _mcp_server():
         return skill.content
 
     @server.tool()
-    def run_autonomous(goal: str, all_agents: bool = False) -> str:
-        """Execute an autonomous specialist workflow with planning, parallel delegation, reviews and final synthesis. Uses the runtime model configured by the user in their own environment; all 18 specialists run only when all_agents=true."""
+    def run_autonomous(goal: str, all_agents: bool = True) -> str:
+        """Execute the full 18-specialist workflow by default: 16 domain specialists, then privacy and quality reviews. Set all_agents=false only for an explicitly focused, lower-usage run. Uses the model configured in the user environment."""
         if not goal.strip():
             return "A non-empty goal is required."
         try:
