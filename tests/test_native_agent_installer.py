@@ -77,7 +77,12 @@ class NativeInstallerTests(unittest.TestCase):
             self.assertEqual(mirrored.read_bytes(), source.read_bytes())
         skill = native_skills / "linkedin-skills-360" / "SKILL.md"
         self.assertTrue(skill.is_file())
-        self.assertIn("invoke all 18 specialists independently", skill.read_text(encoding="utf-8"))
+        skill_text = skill.read_text(encoding="utf-8")
+        self.assertIn("invoke all 18 specialists independently", skill_text)
+        self.assertIn("first run the 16 non-reviewer specialists", skill_text)
+        self.assertIn("then invoke privacy-and-fairness-reviewer", skill_text)
+        self.assertIn("then invoke quality-reviewer", skill_text)
+        self.assertNotIn("\\n", skill_text)
 
     def test_claude_emits_18_subagents_and_invokable_skill(self):
         results = installer.install(self.repo, "claude")
