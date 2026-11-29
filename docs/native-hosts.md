@@ -23,7 +23,7 @@ python scripts/install_native_agents.py --claude
 python scripts/install_native_agents.py --antigravity
 </code></pre>
 
-After installation, restart or reload the host so it discovers the new agents.
+After installation, restart or reload the host so it discovers the new agents. Then run the [native multi-agent smoke test](native-host-smoke-test.md) to verify 18 distinct executions in the signed-in host.
 
 ## Codex CLI — ChatGPT account
 
