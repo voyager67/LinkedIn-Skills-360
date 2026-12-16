@@ -136,10 +136,10 @@
             grid.append(create("div", "empty-state", "No agent roles match that search."));
           } else {
             const fragment = document.createDocumentFragment();
-            results.forEach((agent, index) => {
+            results.forEach((agent) => {
               const card = create("article", "agent-card");
               const top = create("div", "agent-card-top");
-              top.append(create("span", "", "SPECIALIST / " + String(index + 1).padStart(2, "0")));
+              top.append(create("span", "", agent.slug === "orchestrator" ? "ORCHESTRATOR / ROUTER" : "SPECIALIST"));
               top.append(create("span", "agent-card-mark", agent.slug === "orchestrator" ? "◎" : "↗"));
               const title = create("h3", "", agent.title);
               const description = create("p", "", agent.description);
